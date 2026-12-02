@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Build &amp; Test · Duck Lab</title>
   <link rel="stylesheet" href="sim/sim.css?v=16">
-  <link rel="stylesheet" href="sim/lab-entry.css?v=4">
+  <link rel="stylesheet" href="sim/lab-entry.css?v=5">
 </head>
 <body>
 <main class="lab-entry">
@@ -17,33 +17,40 @@
   <div class="build-grid">
     <div class="build-tools">
       <section class="card print-card" aria-labelledby="print-title">
-        <h2 id="print-title">Backpack bench fit</h2>
-        <p>For V5 with the V1.1 expansion board. The U1 projects use a 0.4 mm nozzle, 0.20 mm PLA layers, and Textured PEI at 60 °C.</p>
-        <ol class="print-sequence">
-          <li>
-            <h3>Receiver and rails</h3>
-            <p>Check that both cartridges slide, latch, and release. Inspect the pocket bridges on the first print.</p>
-            <div class="entry-actions"><a class="entry-action primary" href="sim/v5-receiver-rail-fit-u1.3mf" download="v5-receiver-rail-fit-u1-pei60.3mf">Download plate 1</a><span>1 h 5 min · 28 g</span></div>
-          </li>
-          <li>
-            <h3>Torso, battery holder, and shell</h3>
-            <p>Print after both rails latch and release. Reuse plate 1’s parts and dry-fit the stack with the board unpowered.</p>
-            <div class="entry-actions"><a class="entry-action" href="sim/v5-torso-backpack-fit-u1.3mf" download="v5-torso-backpack-fit-u1-pei60.3mf">Download plate 2</a><span>1 h 39 min · 44 g</span></div>
-          </li>
-        </ol>
+        <h2 id="print-title">Stock V5 print set</h2>
+        <table class="stock-plates">
+          <thead><tr><th scope="col">Plate</th><th scope="col">Print for the first walk</th><th scope="col">Material</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1–3, 7</th><td>Body, legs, neck and head, including the battery holder</td><td>PLA</td></tr>
+            <tr><th scope="row">4</th><td>Foot pads and soft mouth parts</td><td>TPU 90–95A</td></tr>
+            <tr><th scope="row">6</th><td>V1.1 protective backpack shell</td><td>PLA</td></tr>
+          </tbody>
+        </table>
+        <p>Use the plate numbers in the linked project. Print the shell and battery holder from the same revision. Choose plate 6 for a V1.1 expansion board or plate 5 for V1. Add plate 9 for the camera, light and distance-sensor fittings. Plate 8 is for skates.</p>
+        <p>The project saves Bambu P1P settings. In Snapmaker Orca select the U1, your nozzle and filaments, then slice and preview. Keep the part orientations and the five walls on the rigid feet. To check fit first, print the head pitch bracket from plate 1 and one rigid foot from plate 3, then try the matching servo and bearings.</p>
+        <div class="entry-actions"><a class="entry-action primary" href="https://raw.githubusercontent.com/LuwuDynamics/xgoduck_hardware/71f294bdab26a8165b1837bdd7ae1d5ef75745ba/3DManufacturingFormat/xgoduckV5.3mf">Download stock V5 project</a><a class="entry-action" href="https://github.com/LuwuDynamics/xgoduck_hardware/blob/71f294bdab26a8165b1837bdd7ae1d5ef75745ba/Assembly_Guide.pdf">Assembly guide</a></div>
       </section>
       <section class="card" aria-labelledby="checklist-title">
-        <div class="build-checklist-heading"><h2 id="checklist-title">Physical build checklist</h2><span id="checklist-count" aria-live="polite">0 of 6 checked</span></div>
+        <div class="build-checklist-heading"><h2 id="checklist-title">Stock build checklist</h2><span id="checklist-count" aria-live="polite">0 of 4 checked</span></div>
+        <p id="checklist-board" role="status">Waiting for board feedback…</p>
+        <details class="build-details">
+          <summary>Servo and IMU setup</summary>
+          <ol>
+            <li>With power disconnected, connect one loose servo to the V1.1 board. Connect the kit battery and switch on. Keep torque off.</li>
+            <li>In <a href="/servo.html">Servo setup</a>, choose Start servo setup and Scan all IDs. An ID outside the stock set can appear here while the dashboard shows 0/15. Select the left hip yaw servo, assign ID 10, rescan, and use Read to verify. Label it and end setup.</li>
+            <li>Check <a href="bench.html">Bench diagnostics</a> for ID 10, torque off and increasing IMU samples. If the IMU and servo both stay offline, check expansion-board power and the keyed kit cable. Disconnect power before reseating plugs or swapping servos.</li>
+            <li>Repeat one servo at a time, powering down between swaps. On the Duck’s left, assign 10–14 to hip yaw, hip roll, hip pitch, knee and ankle. Use 20–24 in the same order on its right. Assign 30–34 to neck pitch, head pitch, head yaw, head roll and mouth.</li>
+            <li>After assembly, check all 15 IDs and the IMU in Bench diagnostics. Support the body and start <a href="/calibrate.html">Calibration</a>. Center each joint by hand, then clear your hands before selecting Set center &amp; hold, which energizes that joint.</li>
+            <li>End calibration and check torque is off. Use <a href="/#imu-calibrate">Calibrate IMU</a> on Control with the board upright, battery connector up, bottom edge on a level table. Hold still for 1.5 seconds. With the assembled Duck supported and level, check that gravity is near [0, 0, −1] and tilt near 0° before testing Default pose. Select Torque off afterwards.</li>
+          </ol>
+        </details>
         <p>Tick each item after checking the physical Duck. Progress is saved in this browser.</p>
         <div class="build-checklist" id="build-checklist">
-          <label><input type="checkbox" value="rails" disabled> Both rails slide, latch and release</label>
-          <label><input type="checkbox" value="dry_fit" disabled> Torso and shell dry-fit with cables clear</label>
           <label><input type="checkbox" value="servos" disabled> All 15 servos report and match their joints</label>
           <label><input type="checkbox" value="imu" disabled> IMU reports the expected orientation on a level surface</label>
           <label><input type="checkbox" value="stock_walk" disabled> Stock Duck walks on level ground</label>
           <label><input type="checkbox" value="stock_getup" disabled> Stock Duck gets up and resumes walking</label>
         </div>
-        <p id="checklist-board" role="status">Waiting for board feedback…</p>
         <p id="checklist-storage" role="status" hidden></p>
       </section>
     </div>
@@ -59,6 +66,14 @@
         <h2 id="physical-title">Physical trial</h2>
         <div class="entry-actions trial-download"><a class="entry-action" href="/#physical-trial">Open capture controls</a><button type="button" id="build-physical-export" disabled>Export physical trial</button></div>
         <p id="build-physical-state" role="status">Checking servo and IMU feedback…</p>
+        <details class="build-details">
+          <summary>First walk and get-up</summary>
+          <ol>
+            <li>Fit the stock shell, turn Skating mode off and use a clear, level floor. Start capture with torque off, then select Walk / get up. Give a small forward command and release the stick.</li>
+            <li>Select Torque off after the walk. If still recording, select Save capture. Export the walk before starting another capture. The UNO Q keeps the latest physical trial.</li>
+            <li>For get-up, place the Duck on its side with torque off. Move your hands clear, then start capture and select Walk / get up with the stick centered. Once it stands, command a short walk. Select Torque off and export this capture separately. Tick the checklist for what you actually saw.</li>
+          </ol>
+        </details>
         <p id="build-physical-export-result" role="status" class="muted"></p>
         <table class="trial-comparison" id="trial-comparison" hidden aria-label="Latest stock simulation and physical trial">
           <thead><tr><th scope="col">Metric</th><th scope="col">Sim</th><th scope="col">Physical</th></tr></thead>
@@ -91,7 +106,27 @@
       </section>
     </div>
   </div>
+  <details class="card build-details backpack-fit" id="backpack-fit">
+    <summary>Optional slide-in backpack fit tests</summary>
+    <p>The two U1 projects use a 0.4 mm nozzle, PLA at 0.20 mm, and Textured PEI at 60 °C.</p>
+    <ol class="print-sequence">
+      <li>
+        <h3>Receiver and rails</h3>
+        <p>Check both cartridges slide, latch and release. Inspect the pocket bridges.</p>
+        <div class="entry-actions"><a class="entry-action" href="sim/v5-receiver-rail-fit-u1.3mf" download="v5-receiver-rail-fit-u1-pei60.3mf">Receiver fit plate</a><span>1 h 5 min · 28 g</span></div>
+      </li>
+      <li>
+        <h3>Torso, battery holder and shell</h3>
+        <p>Reuse the first plate’s rail parts and dry-fit this stack with the board unpowered.</p>
+        <div class="entry-actions"><a class="entry-action" href="sim/v5-torso-backpack-fit-u1.3mf" download="v5-torso-backpack-fit-u1-pei60.3mf">Backpack fit plate</a><span>1 h 39 min · 44 g</span></div>
+      </li>
+    </ol>
+    <div class="build-checklist" aria-label="Backpack fit checklist">
+      <label><input type="checkbox" value="rails" disabled> Both rails slide, latch and release</label>
+      <label><input type="checkbox" value="dry_fit" disabled> Torso and shell dry-fit with cables clear</label>
+    </div>
+  </details>
   <footer><a href="experimental.html">Experimental</a></footer>
 </main>
-<script type="module" src="sim/build-test.mjs?v=4"></script>
+<script type="module" src="sim/build-test.mjs?v=5"></script>
 </body></html>

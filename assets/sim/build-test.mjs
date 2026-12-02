@@ -15,7 +15,8 @@ if (!isLocal) {
 }
 mountMatrixControls();
 
-const checklist = [...document.querySelectorAll('#build-checklist input')];
+const checklist = [...document.querySelectorAll('.build-checklist input')];
+const stockChecklist = [...document.querySelectorAll('#build-checklist input')];
 const count = document.getElementById('checklist-count');
 const storageNote = document.getElementById('checklist-storage');
 const boardNote = document.getElementById('checklist-board');
@@ -31,7 +32,7 @@ let records = readChecklist();
 
 function showChecklist() {
   for (const box of checklist) box.checked = Boolean(records[box.value]);
-  count.textContent = `${checklist.filter(box => box.checked).length} of ${checklist.length} checked`;
+  count.textContent = `${stockChecklist.filter(box => box.checked).length} of ${stockChecklist.length} checked`;
 }
 
 showChecklist();
@@ -98,7 +99,7 @@ async function pollBuildStatus() {
   ]);
   if (Array.isArray(board?.servo_ids) && Number.isFinite(board.feedback_age_ms) && board.feedback_age_ms < 150) {
     const expected = board.motors?.length || 15;
-    boardNote.textContent = `Board now · ${board.servo_ids.length}/${expected} servos · IMU ${board.imu_ok ? 'online' : 'offline'}`;
+    boardNote.textContent = `Board now · ${board.servo_ids.length}/${expected} assigned servos · IMU ${board.imu_ok ? 'online' : 'offline'}`;
   } else boardNote.textContent = 'Fresh servo and IMU feedback unavailable.';
 
   setExportRun(trial?.report_run_key ?? null);

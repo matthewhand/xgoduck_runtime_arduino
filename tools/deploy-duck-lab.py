@@ -28,7 +28,8 @@ LAB_ASSETS = (
 )
 COMPANION_PAGES = ('attachments.html', 'camera-replay.html', 'dock-vision.html', 'tail-sizing.html')
 ALIASES = ('simulate.html', 'build-test.html', 'experimental.html', 'bench.html', 'triple-m.html', *COMPANION_PAGES)
-BACKEND = ('python/main.py', 'python/controller.py', 'python/walk_lab.py')
+BACKEND = ('python/main.py', 'python/controller.py', 'python/policy.py',
+           'python/walk_lab.py', 'python/walk_sim.py')
 MANAGED_BACKEND = ('python/physical_trial.py',)
 EXPERIMENT_BASE = (*COMPANION_PAGES,
                    'sim/vendor/three/three.webgpu.js', 'sim/vendor/mujoco/mujoco.wasm')

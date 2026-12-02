@@ -9,6 +9,15 @@
 .lab-section-nav { display: none; }
 .build-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 14px; align-items: start; }
 .build-tools { display: grid; gap: 14px; }
+.stock-plates { width: 100%; margin: .65rem 0; border-collapse: collapse; font-size: .9rem; }
+.stock-plates th, .stock-plates td { padding: .4rem .35rem; border-bottom: 1px solid var(--line); text-align: left; }
+.stock-plates :is(th, td):first-child { white-space: nowrap; }
+.build-details summary { display: list-item; align-content: center; min-block-size: 44px; cursor: pointer; font-weight: 650; }
+.build-details a:not(.entry-action) { color: var(--mint); text-decoration: underline; }
+.build-details ol:not(.print-sequence) { margin: 0 0 .8rem; padding-inline-start: 1.3rem; line-height: 1.5; }
+.build-details ol:not(.print-sequence) li + li { margin-top: .5rem; }
+.backpack-fit { margin-block: 14px; }
+.backpack-fit:not([open]) { padding-block: 0; }
 .print-sequence { margin: 15px 0 0; padding: 0 0 0 1.35rem; }
 .print-sequence li { padding: 12px 0 12px 6px; border-top: 1px solid var(--line); }
 .print-sequence li::marker { color: var(--mint); font-weight: 700; }

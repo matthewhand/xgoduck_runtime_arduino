@@ -1,23 +1,26 @@
 # Duck Lab: browser simulation and live view
 
 Open **Duck Lab** from the runtime's navigation, or visit
-`http://<board-ip>:9527/simulate.html`. It opens **Build & Test**, with board
-tools, the recorded stock walk and four get-ups, and the two V1.1 backpack
-fit-test plates in print order. The stock replays run without a connected
-board. **Run live simulation** opens the interactive walking simulation on the
-UNO Q.
+`http://<board-ip>:9527/simulate.html`. It opens **Build & Test**, with the
+stock V5 print set, board tools, and the recorded stock walk and four get-ups.
+The stock replays run without a connected board. **Run live simulation** opens
+the interactive walking simulation on the UNO Q.
 
-Tick the physical checklist after checking rail retention, cable clearance,
-servo mapping, IMU orientation, stock walking and getting back up. Duck Lab
-saves checked timestamps and the installed release in this browser. The live
-servo count and IMU status are available alongside the checklist.
+Tick the stock checklist after checking servo mapping, IMU orientation,
+walking and getting back up. The two V1.1 slide-in backpack fit-test plates
+and their rail and cable-clearance checks are under **Optional slide-in
+backpack fit tests**. Duck Lab saves checked timestamps and the installed
+release in this browser. The live servo count and IMU status are available
+alongside the stock checklist.
 
 **Bench diagnostics** reports controller feedback, torque, exact detected and
 missing servo IDs, voltage feedback, and IMU initialization counters. Sensor
 vectors and tilt require fresh feedback and an online IMU. Export a JSON
 snapshot before changing the bench setup, then open it with **Compare saved
 snapshot** to see its readings beside live telemetry. The comparison stays in
-the browser and the page only reads from the controller.
+the browser and the page only reads from the controller. Bench diagnostics lists
+servos with assigned stock IDs. To find a loose servo with a different ID, use
+**Servo setup → Scan all IDs** with only that servo on the bus.
 
 After a live simulation, choose **Export trial** in the simulation or **Export
 last trial** on Build & Test. The JSON file includes the run ID and release,
@@ -33,12 +36,16 @@ requires all 15 servos, fresh IMU feedback, and torque off at the start. Select
 to release the motors. The capture ends when the armed stock policy ends,
 when you save it, or at 60 seconds. The recorder samples telemetry on the UNO Q
 while the browser may disconnect. The physical and simulation reports are
-retained separately and can be exported from Build & Test.
+retained separately and can be exported from Build & Test. Export the physical
+walk before starting the get-up capture, then export the get-up as a second file.
 
 The comparison shows peak board loads, missed Linux slots, and elapsed time
 from a controller-detected fall to return to the walk policy. The latter uses
 phase timestamps from the controller. Verify actual standing and walking in
 the physical checklist. The real Duck has no measured translation in this report.
+Keep **Heading hold** at the same setting throughout each capture. Changing it
+can end the recording before the return to walking. A null `fall_to_walk_s`
+means the recorder could not measure that interval.
 
 Use **Experimental** in the footer to reach the full simulation workspace,
 attachments, docking, and vision studies. Existing mode links such as
@@ -53,6 +60,11 @@ same copy, including their query parameters and fragment. The legacy root
 installation; open the Experimental page for the current Demo circuit.
 
 ## Deploy Build & Test over Wi-Fi
+
+The [Duck Lab checks](../.github/workflows/duck-lab.yml) exercise the offline
+release. Run `python -B tools/check-release-package.py` to test package
+installation and rollback against a local fixture. Physical qualification
+requires observing the assembled Duck walk and get up and saving both trials.
 
 Run the following from a checkout with the release committed. The board must
 already run the XGO Duck app and have the Duck Lab experiments installed. Use
