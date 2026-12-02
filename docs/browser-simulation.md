@@ -39,10 +39,14 @@ while the browser may disconnect. The physical and simulation reports are
 retained separately and can be exported from Build & Test. Export the physical
 walk before starting the get-up capture, then export the get-up as a second file.
 
-The comparison shows peak board loads, missed Linux slots, and elapsed time
-from a controller-detected fall to return to the walk policy. The latter uses
-phase timestamps from the controller. Verify actual standing and walking in
-the physical checklist. The real Duck has no measured translation in this report.
+The comparison labels the outcome of each saved stock trial. Stopped or interrupted
+trials show the measurements captured before they ended. Trial duration covers
+simulation time on the simulation side and wall time from the start of capture
+on the physical side. Peak board loads and missed Linux slots appear beside
+the time from the first recorded fall to the return to walking. A dash means
+that interval was unavailable, even if a later recovery completed.
+Verify standing and walking in the physical checklist. The physical report
+uses controller phase timestamps and does not measure translation.
 Keep **Heading hold** at the same setting throughout each capture. Changing it
 can end the recording before the return to walking. A null `fall_to_walk_s`
 means the recorder could not measure that interval.

@@ -75,15 +75,18 @@ async function showComparison(simKey, physicalKey) {
   const [sim, physical] = await Promise.all([getStatus('/api/lab/walk/report'), getStatus('/api/lab/physical/report')]);
   if (sim?.run_key !== simKey || physical?.run_key !== physicalKey) return;
   comparedRuns = key;
-  if (sim.pond || sim.arena || physical.state !== 'complete') return;
+  if (sim.pond || sim.arena) return;
 
   const fmt = (value, digits, unit = '') => Number.isFinite(value) ? value.toFixed(digits) + unit : '—';
+  const outcomes = {complete: 'Complete', stopped: 'Stopped early', fallen: 'Ended in a fall',
+    error: 'Error', interrupted: 'Interrupted', no_motion: 'No policy motion'};
   const metrics = {
+    status: trial => outcomes[trial.state] ?? 'Unknown',
     duration: trial => fmt(trial.time_s, 1, ' s'),
     cpu: trial => fmt(trial.load_peaks?.cpu_percent, 1, '%'),
     gpu: trial => fmt(trial.load_peaks?.gpu_percent, 1, '%'),
     missed: trial => fmt(trial.board_missed_slots, 0),
-    recovery: trial => fmt(trial.recoveries?.find(event => event.fall_to_walk_s != null)?.fall_to_walk_s, 2, ' s'),
+    recovery: trial => fmt(trial.recoveries?.[0]?.fall_to_walk_s, 2, ' s'),
   };
   for (const row of comparison.querySelectorAll('tbody tr')) {
     row.cells[1].textContent = metrics[row.dataset.metric](sim);
@@ -92,8 +95,7 @@ async function showComparison(simKey, physicalKey) {
   comparison.hidden = false;
 }
 
-async function pollBuildStatus() {
-  if (document.hidden) return;
+async function refreshBuildStatus() {
   const [board, trial, physical] = await Promise.all([
     getStatus('/api/status'), getStatus('/api/lab/walk'), getStatus('/api/lab/physical'),
   ]);
@@ -111,6 +113,13 @@ async function pollBuildStatus() {
     : physical?.report_run_key ? 'The latest physical capture is ready to export.'
     : physical?.blocked || (physical ? 'Ready for a physical capture.' : 'Connect to the UNO Q for physical capture.');
   await showComparison(trial?.report_run_key, physical?.report_run_key);
+}
+
+let activeRefresh;
+function pollBuildStatus() {
+  if (document.hidden) return;
+  activeRefresh ??= refreshBuildStatus().finally(() => { activeRefresh = null; });
+  return activeRefresh;
 }
 
 pollBuildStatus();

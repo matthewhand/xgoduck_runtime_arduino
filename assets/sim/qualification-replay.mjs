@@ -548,7 +548,10 @@ export class QualificationReplay {
         ['Travel after recovery', result => number(result.scenario_metrics?.resumed_forward_m, 2, 'm')],
       ] : []),
       ...(this.trial.result.triple.fault?.jam ? [
-        ['Wheel movement during jam', result => number(result.wheel_slip_deg, 1, '°')],
+        ['Wheel movement during jam', result => {
+          const axleMotion = result.scenario_metrics?.axle_motion_deg;
+          return Number.isFinite(axleMotion) ? number(axleMotion, 2, '°') : number(result.wheel_slip_deg, 1, '°');
+        }],
       ] : []),
       ...(Number.isFinite(this.trial.result.gesture_deg) ? [
         ['Head motion', result => number(result.gesture_deg, 1, '°')],

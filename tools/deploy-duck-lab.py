@@ -23,6 +23,7 @@ LAB_ASSETS = (
     'sim/motion-recording.json',
     'triple-m.html', 'sim/triple-m.css', 'sim/triple-m-ui.mjs', 'sim/triple-m-replay.mjs', 'sim/triple-m-report.json',
     'sim/stock-replay.json', 'sim/v5-receiver-rail-fit-u1.3mf',
+    'sim/vendor-lock.json',
     'sim/v5-torso-backpack-fit-u1.3mf', 'sim/sim-ui.mjs', 'sim/walk-ui.mjs', 'experimental.html',
     'build-test.html', 'simulate.html',
 )
@@ -31,8 +32,11 @@ ALIASES = ('simulate.html', 'build-test.html', 'experimental.html', 'bench.html'
 BACKEND = ('python/main.py', 'python/controller.py', 'python/policy.py',
            'python/walk_lab.py', 'python/walk_sim.py')
 MANAGED_BACKEND = ('python/physical_trial.py',)
-EXPERIMENT_BASE = (*COMPANION_PAGES,
-                   'sim/vendor/three/three.webgpu.js', 'sim/vendor/mujoco/mujoco.wasm')
+EXPERIMENT_BASE = (*COMPANION_PAGES, 'sim/sim-core.mjs', 'sim/guard-preview.mjs',
+                   'sim/dock-preview.mjs', 'sim/floor-dock-designs.json', 'sim/skate-terrain.mjs',
+                   'sim/skate-tow.mjs', 'sim/mod-policy.mjs', 'sim/mod-preview.mjs',
+                   'sim/model-source.json', 'sim/model/browser_scene.xml',
+                   'sim/roller-model-source.json', 'sim/model/roller/browser_scene.xml')
 STAMP = 'assets/experiments/build-test-release.json'
 LEGACY_POND = 'assets/pond-demo-legacy.html'
 LEGACY_POND_HTML = '81cc490dffd34e5e07bef67a0fbb42dab31e7c89196c569cf527ae689b82812a'
@@ -171,11 +175,17 @@ def legacy_pond_snapshot(app):
     return None
 
 
+def pinned_runtime_files(lock):
+    for item in json.loads(lock)['files']:
+        path = Path(item['path'])
+        if not path.parts or path.parts[0] not in ('vendor', 'model') or '..' in path.parts:
+            raise ValueError(f'Unexpected pinned asset path {path}')
+        if path.suffix.lower() in ('.js', '.wasm', '.stl') or path.name in ('robot_allcollisions.xml', 'robot.xml'):
+            yield 'sim/' + path.as_posix(), item['sha256']
+
+
 def install(bundle, app=APP):
     state = bundle.parent
-    for name in EXPERIMENT_BASE:
-        if not (app / 'assets/experiments' / name).is_file():
-            raise ValueError(f'Install the Duck Lab experiments before deploying this update. Missing {name}.')
     with ZipFile(bundle) as archive:
         manifest = json.loads(archive.read('manifest.json'))
         sidecars = triple_recordings(archive.read(f'files/{TRIPLE_REPORT}'))
@@ -183,6 +193,14 @@ def install(bundle, app=APP):
         if any(files[name] != data for name, data in sidecars.items()):
             raise ValueError('Triple M recordings differ from the bundled report')
         baseline = verified_files(archive, 'base', manifest['backend_base'], BACKEND)
+    for name in EXPERIMENT_BASE:
+        target = app_file(app, 'assets/experiments/' + name)
+        if not target.is_file() or not target.stat().st_size:
+            raise ValueError(f'Missing or empty Duck Lab prerequisite: {name}')
+    for name, checksum in pinned_runtime_files(files['assets/experiments/sim/vendor-lock.json']):
+        target = app_file(app, 'assets/experiments/' + name)
+        if not target.is_file() or digest(target.read_bytes()) != checksum:
+            raise ValueError(f'Missing or mismatched pinned Duck Lab prerequisite: {name}')
     legacy = legacy_pond_snapshot(app)
     if legacy is not None:
         files.pop('assets/simulate.html')
@@ -225,16 +243,16 @@ def install(bundle, app=APP):
         record[name] = {'original': original_hash, 'installed': digest(data)}
     (backup / 'manifest.json').write_bytes(json_bytes(record))
 
-    applied = []
+    attempted = []
     try:
         for name in changes:
+            attempted.append(name)
             (stage / name).replace(targets[name])
-            applied.append(name)
         for name, data in files.items():
             if targets[name].read_bytes() != data:
                 raise OSError(f'Installed checksum mismatch for {name}')
     except BaseException:
-        restore(backup, app, applied)
+        restore(backup, app, attempted)
         raise
     print(json.dumps({'commit': deployed['commit'], 'files_changed': len(changes),
                       'backend_changed': backend_changed, 'rollback': str(backup)}))
@@ -242,7 +260,6 @@ def install(bundle, app=APP):
 
 def restore(backup, app=APP, names=None):
     record = json.loads((backup / 'manifest.json').read_text(encoding='utf-8'))
-    manual = names is None
     names = list(record) if names is None else names
     targets = {}
     for name in names:
@@ -250,12 +267,11 @@ def restore(backup, app=APP, names=None):
             raise ValueError(f'Unexpected rollback path {name}')
         target = app_file(app, name)
         original = record[name]['original']
-        if manual:
-            current = digest(target.read_bytes()) if target.exists() else None
-            if current == original:
-                continue
-            if current != record[name]['installed']:
-                raise ValueError(f'{name} changed since this installation. Rollback was stopped.')
+        current = digest(target.read_bytes()) if target.exists() else None
+        if current == original:
+            continue
+        if current != record[name]['installed']:
+            raise ValueError(f'{name} changed since this installation. Rollback was stopped.')
         if original and digest((backup / name).read_bytes()) != original:
             raise ValueError(f'Backup checksum mismatch for {name}')
         targets[name] = target

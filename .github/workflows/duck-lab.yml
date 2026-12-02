@@ -31,6 +31,8 @@ jobs:
         run: node tools/check-browser-sim.mjs
       - name: Bench diagnostics
         run: node tools/check-bench-diagnostics.mjs
+      - name: Stock trial comparison
+        run: node tools/check-trial-comparison.mjs
       - name: CPU and GPU telemetry
         run: python -B tools/check-gpu-telemetry.py
       - name: Stock release package and rollback

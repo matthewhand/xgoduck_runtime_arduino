@@ -271,6 +271,33 @@ try {
   }
   console.log('PASS: Triple M outcome traces and timed wheel locks load in Duck Lab');
 
+  const makeElement = () => ({
+    children: [],
+    append(child) { this.children.push(child); },
+    replaceChildren(...children) { this.children = children; },
+  });
+  globalThis.document = {createElement: makeElement};
+  try {
+    for (const [fault, fields, expected] of [
+      [{jam: 'LF'}, {scenario_metrics: {axle_motion_deg: 0.05037}}, '0.05 °'],
+      [{jam: 'LF'}, {wheel_slip_deg: 0.05037}, '0.1 °'],
+      [{jam_wheel: 'LF'}, {scenario_metrics: {axle_motion_deg: null}}, undefined],
+    ]) {
+      const selected = 'Triple M';
+      const trial = {result: {...fields, triple: {fault}}};
+      const elements = {head: makeElement(), metrics: makeElement()};
+      QualificationReplay.prototype.updateMetrics.call({
+        selected, trial, trials: new Map([[selected, trial]]),
+        get: name => elements[name],
+      });
+      const row = elements.metrics.children.find(item => item.children[0].textContent === 'Wheel movement during jam');
+      assert.equal(row?.children[1].textContent, expected, 'Wheel movement during jam');
+    }
+  } finally {
+    delete globalThis.document;
+  }
+  console.log('PASS: Triple M replay shows axle movement for modern and legacy jams and omits it for controls');
+
   const dockSources = [
     'floor-dock', 'chair-dock', 'dock-approach', 'contact-dock', 'contact-refinements', 'contact-stress', 'skate-lowering',
     'chair-catch', 'trip-entry', 'clear-lane', 'turn-seek',
