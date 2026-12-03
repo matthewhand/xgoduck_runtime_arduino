@@ -1,5 +1,6 @@
 """ONNX policy adapter matching the Raspberry Pi deployment math."""
 from __future__ import annotations
+import hashlib
 import math
 from pathlib import Path
 from typing import Optional
@@ -31,15 +32,16 @@ class Policy:
     def unload(self):
         self.session = None
         self.in_name = self.file = ''
+        self.sha256 = None
         self.home_deg = HOME_DEG.copy()
         self._obs = np.empty(OBS_DIM, dtype=np.float32)
         self.reset_action_filter()
 
-    def load(self, path=None, *, use_model_home=False):
+    def load(self, path=None, *, use_model_home=False, expected_sha256=None):
         p = Path(path) if path else default_onnx()
         if p is None:
             return False, 'default model xgoduck_walk.onnx was not found'
-        if not p.is_file():
+        if expected_sha256 is None and not p.is_file():
             p = PYTHON_DIR / p.name
         if not p.is_file():
             return False, f'not found: {p}'
@@ -48,7 +50,20 @@ class Policy:
             options = ort.SessionOptions()
             options.intra_op_num_threads = 1
             options.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
-            sess = ort.InferenceSession(str(p), sess_options=options, providers=['CPUExecutionProvider'])
+            # Bind the reported digest to the same bytes ORT loaded. Models
+            # with external weights still need path-based session loading.
+            model_bytes = p.read_bytes()
+            fingerprint = hashlib.sha256(model_bytes).hexdigest()
+            if expected_sha256 is not None and fingerprint != expected_sha256:
+                raise ValueError(f'{p.name} does not match the pinned SHA-256 digest')
+            try:
+                sess = ort.InferenceSession(model_bytes, sess_options=options, providers=['CPUExecutionProvider'])
+            except Exception:
+                if expected_sha256 is not None:
+                    raise
+                sess = ort.InferenceSession(str(p), sess_options=options, providers=['CPUExecutionProvider'])
+                fingerprint = 'unverified'
+            del model_bytes
             inp, out = sess.get_inputs()[0], sess.get_outputs()[0]
             if len(inp.shape) != 2 or inp.shape[-1] != OBS_DIM:
                 raise ValueError(f'expected observation shape [1,61], got {inp.shape}')
@@ -65,6 +80,7 @@ class Policy:
             self.session, self.in_name = sess, inp.name
             self._outputs = [out.name]
             self.file = p.name
+            self.sha256 = fingerprint
             self._feed = {self.in_name: self._obs.reshape(1, OBS_DIM)}
             # Touch all graph arenas before the control loop so the first live
             # switch does not pay cold-session latency.

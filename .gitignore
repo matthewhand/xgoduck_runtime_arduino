@@ -8,6 +8,7 @@ __pycache__/
 *.a
 *.elf
 *.bin
+!assets/sim/dino-head.bin
 *.hex
 *.map
 *.lst
@@ -36,3 +37,15 @@ test_*.py
 .pytest_cache/
 .coverage*
 htmlcov/
+!assets/sim/mouth-tools-fit.zip
+!assets/sim/mask-beard-fit.zip
+!assets/sim/screw-cheek-teeth.zip
+!assets/sim/stack-deck-fit.zip
+!assets/sim/magnetic-face-kit.zip
+!assets/sim/three-claw-necklace.zip
+!assets/sim/removable-rear-kit.zip
+!assets/sim/rounded-guard-kit.zip
+!assets/sim/coprint-teeth-kit.zip
+!assets/sim/teeth-guard-kit.zip
+!assets/sim/grove-shoulder-kit.zip
+!assets/sim/duckling-pocket-kit.zip

@@ -1,0 +1,41 @@
+name: Duck Lab checks
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    name: Offline checks (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Browser simulation and recorded replays
+        run: node tools/check-browser-sim.mjs
+      - name: Bench diagnostics
+        run: node tools/check-bench-diagnostics.mjs
+      - name: Stock trial comparison
+        run: node tools/check-trial-comparison.mjs
+      - name: CPU and GPU telemetry
+        run: python -B tools/check-gpu-telemetry.py
+      - name: Stock release package and rollback
+        run: python -B tools/check-release-package.py --base HEAD^
+      - name: U1 print projects
+        run: python -B tools/check-build-plates.py

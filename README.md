@@ -8,11 +8,17 @@ Based on [Microduck](https://github.com/pollen-robotics/microduck) by [Pollen Ro
 
 1. Open the project in **Arduino App Lab** and click **Run**. For a new board, complete the first-time setup below.
 2. Open the web interface shown by App Lab, or visit `http://<board-ip>:9527`.
-3. Check that **Servos online** shows **15/15** and **IMU** shows **online**.
-4. The app starts in **Inference only**, with the motors unloaded. Finish servo setup and calibration before enabling motion.
+3. Select **Duck Lab** to open **Build & Test** at `/simulate.html`. Its stock replay works before the Duck is assembled. On the board, use **Bench diagnostics** for servo IDs, IMU samples and a downloadable snapshot.
+4. The app starts in **Inference only**, with the motors unloaded. After assembly, check for **15/15** assigned servos and an online IMU. Complete servo setup and calibration before enabling motion.
 
 For a trusted development network, the optional [Wi-Fi reboot page](docs/browser-simulation.md#optional-wi-fi-reboot-page)
 can restart the UNO Q even when the USB connection or the Duck Lab app is down.
+
+### First stock V5 build
+
+Use the vendor’s V5 project for the audio/video Duck. Plates **1–3 and 7** contain rigid PLA parts. Plate **4** contains the TPU foot and mouth pads, labelled **TPU90-95**. Print one PLA enclosure to match the expansion board, **6 for V1.1** or **5 for V1**. Add **9** for the audio/video fittings. Plate **8** is the optional skate kit. The project saves a Bambu P1P profile. Select your printer, nozzle and materials before slicing. [Vendor plate guide and download](https://github.com/LuwuDynamics/xgoduck_hardware/blob/71f294bdab26a8165b1837bdd7ae1d5ef75745ba/3DManufacturingFormat/README.md)
+
+Use the stock checklist in Build & Test for servo ID assignment, joint centering and IMU orientation. After those checks pass, record the first physical walk on a clear, level floor. Export it before capturing the get-up, because the board keeps the latest physical trial. The comparison reports recovery timing from controller events. Confirm standing and walking by observation. [Duck Lab trial guide](docs/browser-simulation.md)
 
 ### First-time board setup
 
@@ -40,9 +46,9 @@ reconnection leaves the robot unloaded until motion is explicitly enabled again.
 
 Connect **one servo at a time** when changing IDs.
 
-Opening **Servo setup** automatically unloads all servos, including from Default pose or Walk / get up. Scanning waits for the board to confirm setup mode with torque off. Leaving the page keeps the servos unloaded; enable motion again from Control when ready.
+Support the Duck and turn torque off before opening **Servo setup**. Select **Start servo setup** to unload the servos and take control of the servo bus. Leaving the page ends the session and keeps the servos unloaded.
 
-1. Open **Servo setup**, click **Scan all IDs**, and select a result. **Stop scan** ends the scan early.
+1. Start servo setup, click **Scan all IDs**, and select a result. **Stop scan** ends the scan early.
 2. To change its ID, enter the new number in **Change ID to** and click **Change ID**. Scan again to select the new ID.
 3. To view its settings, click **Read**.
 4. To adjust gains, enter KP and KD, then click **Set KpKd**. One click writes and verifies both the saved EEPROM gains and the live gains, so the values take effect immediately and survive a servo power cycle. The inputs start at **5** and **10**; reading keeps your input values.
@@ -69,10 +75,10 @@ Leg and head servo KP/KD values are preserved at startup, on arming, and through
 
 ## Calibration
 
-1. Open **Calibration**. All servos unload automatically.
+1. Support the Duck and turn torque off. Open **Calibration** and click **Start calibration** to unload all servos.
 2. Turn one joint by hand to its mechanical center, then click **Set center & hold** for that joint. It holds its center while the others stay unloaded.
 3. Repeat for every joint.
-4. Click **Unload all** to release the joints for another adjustment, or **Exit** to return to Control. Exiting unloads the servos.
+4. Click **Unload all** to release the joints for another adjustment, or **End calibration** to release all servos and close the session.
 
 ## Control
 
@@ -170,12 +176,11 @@ Release a slider to apply its value. Restarting the app restores defaults. Get-u
 
 ## Standing IMU calibration
 
-Open **Calibration** and find **IMU calibration** above **Joints**. Hold the Arduino
+End servo setup or joint calibration, select **Torque off**, then open **IMU calibration** under **IMU and servos** on the **Control** page. Hold the Arduino
 board upright with the battery connector pointing straight up and its bottom edge
 firmly against a level tabletop. Click **Calibrate IMU** and keep the board still
-for 1.5 seconds. Walking and other actions are unavailable while
-sampling; **Exit** cancels sampling and preserves the previous calibration.
-The button never enables torque by itself.
+for 1.5 seconds. Wait for the saved calibration message. With the Duck level,
+verify that gravity is near [0, 0, −1] and tilt is near 0° in Bench diagnostics.
 
 The saved accelerometer offset is `[0, 0, -9.8] - mean(raw_acc)` in m/s².
 Each subsequent sample uses `raw_acc + offset`; for example, `[1, 2, -9]`
@@ -215,7 +220,7 @@ show a dash. Per-servo values are available as `servo_voltage_v` in `/api/status
 ## Project files
 
 [UNO Q matrix animations and load readouts](docs/gpu-matrix.md).
-Open **Duck Lab** for the [3D pose and physics sandbox, walking policy trials, and live telemetry](docs/browser-simulation.md).
+Open **Duck Lab** for [Build & Test, stock replays and live telemetry](docs/browser-simulation.md).
 See [Duck experiments](docs/experiments.md) for the staged development roadmap.
 
 `assets/` contains the web interface, `python/` the controller and models, `sketch/` the Uno Q firmware, and `tools/` the installation helpers.

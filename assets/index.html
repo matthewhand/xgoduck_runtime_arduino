@@ -4,11 +4,18 @@
 <main>
 <header><div><small>ARDUINO UNO Q</small><h1>XGO Duck</h1></div><div class="header-actions"><nav class="nav"><a href="/" aria-current="page">Control</a><a href="/simulate.html">Duck Lab</a><a href="/calibrate.html">Calibration</a><a href="/servo.html">Servo setup</a></nav><button class="stop" id="stop">Torque off</button></div></header>
 <p id="message">Connecting…</p>
-<section class="metrics"><article><small>Feedback</small><strong id="rx">—</strong></article><article><small>Policy</small><strong id="rl">—</strong></article><article><small>Servos online</small><strong id="servos">—</strong></article><article><small>Voltage</small><strong id="voltage">—</strong></article><article><small>IMU</small><strong id="imu">—</strong></article><article><small>CPU busy</small><strong id="cpu" title="UNO Q average across CPU cores">—</strong><small id="cpu-busiest"></small></article><article><small>GPU activity</small><strong id="gpu" title="Activity measured across readable GPU clients">—</strong></article><article><small>Missed Linux slots</small><strong id="missed" title="Cumulative scheduling misses since app start. Check whether it rises during an experiment.">—</strong></article></section>
+<section class="metrics" id="board-telemetry"><article><small>Feedback</small><strong id="rx">—</strong></article><article><small>Policy</small><strong id="rl">—</strong></article><article><small>Servos online</small><strong id="servos">—</strong></article><article><small>Voltage</small><strong id="voltage">—</strong></article><article><small>IMU</small><strong id="imu">—</strong></article><article><small>CPU busy</small><strong id="cpu" title="UNO Q average across CPU cores">—</strong><small id="cpu-busiest"></small></article><article><small>GPU activity</small><strong id="gpu" title="Activity measured across readable GPU clients">—</strong></article><article><small>Missed Linux slots</small><strong id="missed" title="Cumulative scheduling misses since app start. Check whether it rises during an experiment.">—</strong></article></section>
 <section>
   <h2>Mode <span id="mode">—</span></h2>
   <div class="buttons"><button data-mode="shadow">Inference only</button><button data-mode="hold">Default pose</button><button data-mode="policy">Walk / get up</button><button id="pick">Pick</button><button id="roulade">Roulade</button><button id="sitstand" disabled>Sit</button><button id="left_kick" disabled>Left kick</button><button id="right_kick" disabled>Right kick</button><label class="mode-toggle"><input id="roller-mode" type="checkbox" role="switch">Skating mode <span id="roller-state">Off</span></label></div>
   <p class="hint">Default pose holds a standing pose. Walk / get up walks and recovers after a fall. Choose Pick, Roulade, Sit/Stand or a kick to perform that action. Enable Skating mode for skating. Inference only previews motion; Torque off releases the motors.</p>
+</section>
+<section id="physical-trial">
+  <h2>Physical walk and get-up capture</h2>
+  <div class="buttons"><button id="physical-start" disabled>Start capture</button><button id="physical-stop" disabled>Save capture</button><button id="physical-export" disabled>Export physical trial</button></div>
+  <p id="physical-state" role="status">Checking servo and IMU feedback…</p>
+  <p id="physical-action-result" class="hint" role="status"></p><p id="physical-export-result" class="hint" role="status"></p>
+  <p class="hint">Start with torque off, then use Walk / get up above. Use Torque off to release the motors. The recorder saves when the stock policy ends, when you select Save capture, or after 60 seconds.</p>
 </section>
 <section>
   <h2>Motion</h2>
@@ -47,4 +54,4 @@
     </figure>
   </div>
 </section>
-</main><script src="app.js?v=20261107-load"></script></html>
+</main><script src="app.js?v=20261107-load"></script><script type="module" src="sim/physical-trial.mjs?v=1"></script></html>
