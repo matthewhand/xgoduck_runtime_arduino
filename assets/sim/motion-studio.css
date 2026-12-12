@@ -62,6 +62,21 @@ main { max-width: 1920px; padding-inline: clamp(12px, 2vw, 36px); }
 .transport #play { min-width: 68px; }
 .transport #qualification-seek { flex: 1; min-width: 32px; height: 36px; margin: 0; cursor: pointer; }
 .transport select { width: auto; min-width: 60px; }
+/* Anchor the fullscreen drawer to the canvas, above the variable-height timeline. */
+.lab-layout.is-fullscreen {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: 0;
+}
+.is-fullscreen .stage-panel { display: contents; }
+.is-fullscreen .sim-controls { grid-area: 1 / 1 / 2 / 2; }
+.is-fullscreen .transport {
+  padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  padding-inline: max(6px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-right));
+}
+.is-fullscreen .sim-controls-content {
+  max-height: min(58dvh, 460px, calc(100dvh - 184px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+}
 button, select, .walk-metrics > div, .matrix-player, .stats { background: #1e2431; }
 button:hover:not(:disabled) { background: #303848; border-color: #657087; }
 .primary, .tabs button[aria-pressed=true] { background: var(--mint); color: #181508; font-weight: 650; }
