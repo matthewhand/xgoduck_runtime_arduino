@@ -21,6 +21,7 @@ venv/
 .env.*
 !.env.example
 *.log
+/MUJOCO_LOG.TXT
 *.tmp
 *.bak
 *.orig
@@ -49,3 +50,4 @@ htmlcov/
 !assets/sim/teeth-guard-kit.zip
 !assets/sim/grove-shoulder-kit.zip
 !assets/sim/duckling-pocket-kit.zip
+!assets/sim/duckling-fit-test-kit.zip

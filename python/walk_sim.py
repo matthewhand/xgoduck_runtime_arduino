@@ -122,7 +122,7 @@ class WalkSimulation:
         self.push = dict(kind=kind, time_s=round(self.data.time, 3), peak_tilt_deg=0.0, recovery_s=None)
         self.settled_since = None
 
-    def tick(self, *, observe_contacts=None):
+    def tick(self, *, observe_contacts=None, substeps=SUBSTEPS):
         d, obs = self.data, self.obs[0]
         # Refresh body frame and gyro at the integrated pose before observing it.
         self.mj.mj_forward(self.model, d)
@@ -165,7 +165,7 @@ class WalkSimulation:
             obs[34:48] = action
             d.ctrl[self.actuators] = home + action * scale
         old_xy = d.qpos[self.root:self.root + 2].copy()
-        for _ in range(SUBSTEPS):
+        for _ in range(substeps):
             self.mj.mj_step(self.model, d)
             contacts = set()
             for contact in d.contact:

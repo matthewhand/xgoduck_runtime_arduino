@@ -53,12 +53,17 @@ def _motor_degrees(sim_values):
     return [float(degrees[index]) if index is not None else 0. for index in SIM_MOTOR_INDEX]
 
 
-def roller_target(sim, policy, command):
+def roller_target(sim, policy, command, *, pitch_reference_rad=0., head=None):
     data = sim.data
     sim.mj.mj_forward(sim.model, data)
-    action = policy.infer(-data.xmat[sim.trunk, 6:9], data.sensordata[sim.gyro],
+    gravity = -data.xmat[sim.trunk, 6:9]
+    if pitch_reference_rad:
+        sine, cosine = math.sin(pitch_reference_rad), math.cos(pitch_reference_rad)
+        x, z = gravity[0], gravity[2]
+        gravity[0], gravity[2] = cosine*x + sine*z, -sine*x + cosine*z
+    action = policy.infer(gravity, data.sensordata[sim.gyro],
                           _motor_degrees(data.qpos[sim.qpos]),
-                          _motor_degrees(data.qvel[sim.qvel]), command)
+                          _motor_degrees(data.qvel[sim.qvel]), command, head=head)
     angles = policy.action_to_deg(action)
     return np.deg2rad([angles[index] for index in POLICY_MOTOR_INDEX])
 

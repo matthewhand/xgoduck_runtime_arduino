@@ -71,8 +71,18 @@ def refresh_grove_shoulder():
 
 def refresh_duckling():
     shoulder = HARDWARE / 'v5-slide-on-backpack' / 'grove-shoulder'
-    shutil.copyfile(shoulder / 'duckling-pocket.png', ASSETS / 'duckling-pocket.png')
-    bundle('duckling-pocket-kit.zip', shoulder, ['DUCKLING.md', 'duckling-pocket.stl', 'duckling-pocket.png', 'duckling-colours/*.stl'])
+    for name in ('duckling-pocket.png', 'duckling-assembly.gif', 'duckling-fit-test.gif',
+                 'duckling-fit-overview.gif', 'duckling-u1-fit-test.3mf',
+                 'duckling-u1-four-colour.3mf', 'duckling-u1-four-colour.gif'):
+        shutil.copyfile(shoulder / name, ASSETS / name)
+    bundle('duckling-fit-test-kit.zip', shoulder, ['FIT-TEST.md', 'duckling-fit-frame.stl',
+                                                  'duckling-rear-cap.stl', 'duckling-tpu-shim*.stl',
+                                                  'duckling-u1-fit-test.3mf'])
+    bundle('duckling-pocket-kit.zip', shoulder, ['DUCKLING.md', 'duckling-pocket.stl', 'duckling-pocket.png',
+                                                 'duckling-rear-cap.stl', 'duckling-assembly.gif',
+                                                 'duckling-colours/*.stl', 'FIT-TEST.md', 'duckling-fit-frame.stl',
+                                                 'duckling-tpu-shim*.stl', 'duckling-u1-fit-test.3mf',
+                                                 'duckling-u1-four-colour.3mf'])
 
 
 if __name__=='__main__':main()

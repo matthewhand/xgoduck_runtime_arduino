@@ -92,6 +92,8 @@ class Controller:
             model.set_action_alphas(leg=0.0, head=0.0)
         self.recovery = Recovery(period_s=CONTROL_PERIOD)
         self.physical_recovery_events = collections.deque(maxlen=32)
+        self._physical_recovery_transition = None
+        self._heading_changes = 0
         self.heading = HeadingHold()
         self.policy_needs_reset = True
         self.pick_active = False
@@ -301,6 +303,8 @@ class Controller:
             self.heading.enabled = enabled
             self.heading.release()
             self.generation += 1
+            # Heading changes invalidate pending commands but keep the same trial.
+            self._heading_changes += 1
             return self.heading.status()
 
     def _disarm_now(self):
@@ -1010,8 +1014,15 @@ class Controller:
             if mode in ('shadow', 'policy') and not rolling:
                 changed = self.recovery.update(filt['grav'] if filt else [0,0,0],
                                                now, valid)
-                if changed and mode == 'policy' and fb.enabled and not self.roller_mode:
-                    self.physical_recovery_events.append((now, generation, self.recovery.phase))
+                if mode == 'policy' and valid and fb.enabled and not self.roller_mode:
+                    phase = self.recovery.phase
+                    trial_generation = generation - self._heading_changes
+                    transition = (trial_generation, self.recovery.transitions)
+                    # A side-lying start can reach the default pose before MCU torque
+                    # feedback arrives. Record the first enabled observation of it.
+                    if (changed or phase == 'default_pose') and transition != self._physical_recovery_transition:
+                        self.physical_recovery_events.append((now, trial_generation, phase))
+                        self._physical_recovery_transition = transition
                 self.policy_needs_reset |= changed
                 if changed and self.recovery.phase != 'walk':
                     self._cancel_actions_locked()
@@ -1204,7 +1215,8 @@ class Controller:
             stock = not (self.roller_mode or self.pick_active or self._roulade_on(now) or self.kick_until
                          or self.sitstand_phase != 'idle' or self.action_preparation or self._imu_job['active'])
             return dict(now=now, mode=self.mode, enabled=bool(fb and fb.enabled), ready=ready, stock=stock,
-                        generation=self.generation, arm_pending=self.arm_pending, loop_missed=self.loop_missed,
+                        generation=self.generation - self._heading_changes,
+                        arm_pending=self.arm_pending, loop_missed=self.loop_missed,
                         phase=self.recovery.phase, command=list(self.twist),
                         events=tuple(self.physical_recovery_events),
                         policies_sha256={'walk':self.walk_policy.sha256, 'getup':self.getup_policy.sha256})

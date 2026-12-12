@@ -75,6 +75,8 @@ class BatchStore:
         if result is not None:
             if not include_trace:
                 result.pop('trace', None)
+                result.pop('attachments', None)
+                result.pop('guard_mesh', None)
             elif 'trace' not in result:
                 result['trace'] = read_json(self.path / 'traces' / f'{key}.json')
         return row
@@ -94,6 +96,12 @@ class BatchStore:
         atomic_json(self.path / 'compute.json', compute)
 
     def report(self, *, include_trace=True, running=False):
+        # A complete snapshot can be served without opening each geometry record.
+        if not include_trace and not running:
+            try:
+                return read_json(self.path / 'summary.json')
+            except FileNotFoundError:
+                pass
         rows = [self.case(entry['key'], include_trace=include_trace) for entry in self.manifest['cases']]
         counts = {kind: sum(row['state'] == kind for row in rows)
                   for kind in ('pending', 'error', 'passed', 'failed', 'skipped')}

@@ -37,5 +37,7 @@ jobs:
         run: python -B tools/check-gpu-telemetry.py
       - name: Stock release package and rollback
         run: python -B tools/check-release-package.py --base HEAD^
+      - name: Reboot page on loopback
+        run: python -B tools/check-wifi-reboot.py
       - name: U1 print projects
         run: python -B tools/check-build-plates.py

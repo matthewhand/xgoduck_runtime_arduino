@@ -611,6 +611,220 @@ interfaces. Test the exported ONNX files with `--walk-policy` and
 `--getup-policy`; the comparison still uses the shipped policy for stock.
 Reserve fall poses and pushes that were not used to fit the new policy.
 
+### Local backpack training experiments
+
+The first CPU experiments use the same MuJoCo playback models as Duck Lab.
+The feet experiment fits a small joint-target correction to the shipped
+get-up network. Projected gravity blends it in when the Duck is on its
+right side. The walking model stays fixed. The trainer exports a candidate
+ONNX and runs the exported graph on the fitting cases and a separate
+reserved set. The set compares the charging backpack, cushioned guard,
+guard with a hub, and stock Duck. Use Python with the simulator dependencies
+and the `onnx` package installed.
+
+```sh
+python -B tools/train-backpack-getup.py --out .cache/backpack-getup-run --publish
+```
+
+For **tail plus skates**, the second experiment tunes the forward command,
+ramp, swizzle amplitude, and heading gain feeding the shipped roller
+network. It fits on flat ground, 450 mm tiles, carpet, and a 3° cross slope
+with the revised 167 mm tail. Reserved trials include 600 mm tiles and
+opposite slopes with different starting headings and grip. The 25 g
+printable two-hinge tail and stock skates are separate transfer checks.
+The report preserves the simulated accessory geometry and motion. The
+heading correction uses simulator position. Skate get-up remains a
+separate task in the upstream training environment.
+
+```sh
+python -B tools/train-tail-skate.py --out .cache/tail-skate-run --publish
+```
+
+The skate trainer reads the tail CAD physics scripts and profiles from
+the sibling hardware fork. Use `--tail-dir` to select another checkout.
+With the Triple M PC runner open, append the reported ID to
+`/triple-m.html?source=local&report=`, then select a replay. Switch between
+shipped and adapted or baseline and tuned in the viewport. These experiments
+retain fit and reserved outcomes, including regressions. Keep candidates
+out of the hardware policy registry until they pass layout qualification.
+
+The low-scale skate lean experiment fits small joint offsets and a posture
+reference around the shipped roller policy. It keeps the earlier forward
+command, guard mass, and CAD contacts. The refinement checks simulated
+chassis speed at launch before enabling the extra lean. The report cycles
+through paired runs on the same eight surface, grip, and heading cases.
+Duck Lab renders the guards translucent while using the same simulated
+mass and contacts.
+
+From the hardware fork's `roll-shoe-cover` folder, export the low-scale design
+with `scute-cover.py --design low-scales --physics --preview DESIGN/mesh.json DESIGN`.
+Then use the design folder from the runtime checkout.
+
+```sh
+python -B tools/train-low-scale-lean.py DESIGN OUTPUT --publish
+```
+
+The push experiment fits stance and launch settings for carpet and uphill.
+The selected simulation surface enables the corresponding push. The other
+six trials use the earlier lean controller. The trainer verifies those
+replays against the previous motion frame for frame. The same low-scale
+CAD and translucent preview are used throughout.
+
+```sh
+python -B tools/train-low-scale-push.py DESIGN LEAN_RUN OUTPUT --publish
+```
+
+The mixed course runs those controllers in one trajectory over flat ground,
+carpet, a 3° climb and a 3° descent. Downward range samples estimate the
+surface grade. Simulated reflected light identifies the calibrated carpet
+patch, and a rear sample holds the carpet push through the exit. The
+controller selects its mode from those readings. The replay shows the
+course surfaces and recorded switch times. On the nominal course the
+low-scale Duck finished 6.93 m in 24.22 s with 8.9 cm peak sideways drift
+and 12.4–14.4° mean forward lean in the interiors of the four flat sections.
+
+```sh
+python -B tools/check-mixed-skate-course.py DESIGN LEAN_CONTROLLER PUSH_CONTROLLER REPORT.json --publish
+```
+
+The terrain audit repeats the course with four carpet colours, plain or dark
+grouted hard flooring, and opposing 1°, 3°, or 5° ramps. It reports a wrong
+mode after 160 ms in the scored part of a section. It measures forward lean
+independently of the selected mode and flags flat sections below 10° mean
+lean. A section the Duck never reaches is excluded from its selection score.
+Open `simulate.html?triple=1&source=local&report=REPORT_ID` to loop the first
+incident in each failed run. Add `&full=1` for the complete failed runs.
+
+```sh
+python -B tools/check-mixed-skate-variants.py DESIGN LEAN_CONTROLLER PUSH_CONTROLLER REPORT.json
+```
+
+The 167 mm curved tail in the original course has one passive pitch hinge.
+The articulated skate experiment keeps that hinge and the clear low scales,
+and adds one or two passive yaw hinges with stops, friction and damping.
+For each layout it tunes the additional torso lean and push speed on two
+mixed courses, then replays the previous and fitted controllers on three
+reserved courses. Those courses use detectable carpet and plain flooring
+so the comparison can measure movement with the new tail. Hinge motion is
+recorded from physics. The pivots and joint resistance are model assumptions
+pending a printed tail, and get-up with the new layouts needs its own trials.
+
+```sh
+python -B tools/train-mixed-skate-tail.py DESIGN LEAN_CONTROLLER PUSH_CONTROLLER REPORT.json
+```
+
+With the three-hinge tail and both skates installed, the recovery trial starts
+near the floor in each of four fall orientations. It leaves every tail hinge
+and wheel passive. The recovery model uses stiffer hinge stops for floor
+impacts, with allowed swing of ±8° in pitch and ±12° on each yaw joint. The
+report checks that stop deflection stays within 3° at every physics step.
+The search adjusts the shipped get-up network's joint targets and the skate
+handoff timing for directions that fail a fitting case or average more than
+3.5 s to recover. After the Duck holds upright, the prior forward-lean skating controller
+takes over on the same physics trajectory.
+
+A pass requires a skate handoff within 8 s and five seconds of stable
+skating. The Duck must roll both skates, travel at least 1 m, avoid body and
+tail floor contact, and drift at most 15 cm from its handoff heading. Mean
+forward lean over the final 2.5 s must reach 10°. The report
+keeps the nominal 90° fitting condition as a comparison loop and records
+held-out changes in tilt, floor grip, and starting tail bend. For the eight
+nominal recordings, open
+`simulate.html?triple=1&source=local&report=REPORT_ID&suite=nominal&all=1&full=1`.
+
+```sh
+python -B tools/train-tail-skate-getup.py DESIGN LEAN_CONTROLLER REPORT.json
+```
+
+The 89° back case with grip 0.73 and a −5° starting tail bend stalled on
+the trunk, neck and rear wheels. The retry waits for 0.42 s of low angular
+speed with the trunk nearly inverted, then blends in an alternate brace.
+It uses the same passive hinge stops and skate handoff. The retry is fitted
+on that case, then the full 28-case set runs again. The other 27 inputs
+remain regression cases. Open the new report with
+`&suite=retry-89&all=1&full=1` to loop the old and repaired recordings.
+
+The ledge course starts upright and skates off a fixed platform. A fall
+requires a non-wheel ground contact at 55° or more of trunk tilt.
+Recovery starts from the resulting pose and velocities. The platform
+stays in the physics scene throughout the get-up and five-second skate
+exit. All three ledge heights use the original hinge stops and pass gates.
+Use `&all=1&full=1` to loop all three heights in Duck Lab.
+
+```sh
+python -B tools/check-tail-skate-retry.py DESIGN LEAN_CONTROLLER ORIGINAL.json RETRY.json
+python -B tools/check-tail-skate-obstacles.py DESIGN LEAN_CONTROLLER ORIGINAL.json RETRY.json OBSTACLES.json
+```
+
+Add `--extended` to follow the ledge with grouted tiles, two raised
+thresholds, a low-grip mat and a 6.2 m finish line. The post-recovery skate
+window is 12.5 s. A clean course requires actual wheel contact with each
+surface and crossing the finish before the window closes. Duck Lab shows
+the complete course in the inset and follows the Duck in the main view.
+Select the inset to swap views. Both cameras show the same replay frame.
+
+`--qualify` runs ten reproducible starts at each difficulty, varying ledge
+height, floor grip, sideways offset and heading. Each run must recover
+from the planned fall, cross the required surfaces and reach the finish
+without a second fall. Advance only after at least nine clean runs. The
+next level adds a 9 mm threshold after the low-grip mat. The report stores
+the seed, exact starting conditions, each replay and the promotion result.
+Use a separate qualification seed when a controller has been tuned on
+any starts from this seed.
+
+The backpack sweep gives each modeled layout the same ten starts at its
+current level. It includes the stock V5, rails and receiver, CAD guards,
+wired charging mass budgets, hub envelopes, printable tail, the 167 mm
+tail with one through three hinges and each guard, shoulder stacks and
+feeler positions. Each layout earns promotion independently. The existing
+get-up and skate controllers are reused for the transfer test. The wired
+charging and hub variants use the existing mass and contact envelopes.
+The wireless charger and loaded Grove Duckling need measured physics
+profiles before they can join the sweep.
+Generate the five guard profiles with the `scute-cover.py --physics
+--preview` workflow above. The stack models also use Manifold3D and
+SciPy to derive their mass and collision surfaces from CAD.
+
+The paired heavy-tail trials use 25% and 50% more mass in the tail links and a
+0.36 m/s skate command, with a standard-weight control at that speed.
+The tilt variant eases in 8° more neck pitch and
+4° more head pitch between 0.25 and 0.50 m/s of measured forward speed.
+In Duck Lab, use the selectors to hold the start or layout fixed. A heavy
+tail replay can switch between the standard and forward-tilt runs at the
+same start.
+
+```sh
+python -B tools/check-backpack-obstacle-matrix.py DESIGN LEAN_CONTROLLER ORIGINAL.json RETRY.json OUTPUT_DIRECTORY
+```
+
+The uncovered two-hinge course tune adjusts speed and pitch only around
+the mapped 7 mm threshold and, after promotion, the 9 mm threshold. It
+keeps the original rail and hinge physics, lean gate, lane and finish
+window. Candidate selection uses the previous misses and separate
+development starts. One frozen controller then runs against the original
+controller on ten fresh starts. The report replays the original three
+misses and their tuned reruns. It runs Level 2 on ten other starts only
+after the tuned controller records at least nine clean Level 1 runs.
+If the first qualification misses the gate, `--refine FIRST_REPORT.json`
+sweeps a temporary front-roller lift through the ankle targets. If it still
+misses, `--refine ANKLE_REPORT.json` sweeps a knee lift at the crossing.
+Each refinement uses the preceding qualification as development data and
+draws its ten fresh starts from a separate seed.
+
+```sh
+python -B tools/tune-two-hinge-obstacle-course.py DESIGN LEAN_CONTROLLER ORIGINAL.json RETRY.json LEVEL_1_MATRIX.json REPORT.json
+```
+
+Use `--step-over ANKLE_REPORT.json` to replay the two remaining falls
+against a controller that staggers and bends the two skate legs in turn.
+`--step-feedback STEP_REPORT.json` also uses the measured axle position to
+trigger the transfer. The replay is paired with the saved ankle-lift runs.
+Qualification uses ten unused starts per round. A pass requires the original
+course checks and both axles of the lead skate to reach the front face of
+each tested lip before either axle of the trailing skate. The report also
+records tire clearance at the crossing. Level 2 uses a different set of
+starts and adds the 9 mm lip to the same checks.
+
 ## Training app workflow
 
 The first workflow is to edit a named variant, run the CLI, and load its

@@ -537,7 +537,17 @@ export class QualificationReplay {
       ['Forward travel', result => number(result.forward_m, 2, 'm')],
       ['Max sideways drift', result => number(result.max_side_m * 100, 1, 'cm')],
       ['Peak tilt', result => number(result.peak_tilt_deg, 1, '°')],
-      ['Time to walk again', result => number(result.recovered_s, 2, 's')],
+      ...(this.trial.result.triple.scenario?.kind === 'skate-getup' ? [
+        ...(this.trial.result.triple.scenario.variant === 'ledge' ? [
+          ['First fall contact', result => number(result.scenario_metrics?.impact_at_s, 2, 's')],
+          ['Tilt at fall contact', result => number(result.scenario_metrics?.impact_tilt_deg, 1, '°')],
+          ...(this.trial.result.scenario_metrics?.moving_tail_mass_g ? [
+            ['Tail link mass', result => number(result.scenario_metrics?.moving_tail_mass_g, 1, 'g')],
+          ] : []),
+        ] : []),
+        ['Fall to skate handoff', result => number(result.scenario_metrics?.recovery_s, 2, 's')],
+        ['Mean forward lean while skating', result => number(result.mean_forward_lean_deg, 1, '°')],
+      ] : [['Time to walk again', result => number(result.recovered_s, 2, 's')]]),
       ...(this.trial.result.triple.scenario?.kind === 'wheel-jam-release' ? [
         ['Wheel load at trigger', result => number(result.scenario_metrics?.target_wheel_load_n, 1, 'N')],
         ['Lane regained at', result => number(result.scenario_metrics?.lane_returned_at_s, 2, 's')],

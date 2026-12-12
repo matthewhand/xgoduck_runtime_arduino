@@ -33,7 +33,7 @@ export function reportSummary(report) {
   return {
     ...report,
     cases:report.cases.map(row => {
-      const {trace, ...result} = row.result ?? {};
+      const {trace, attachments, guard_mesh, ...result} = row.result ?? {};
       return {...row, result:row.result ? result : null};
     }),
   };
@@ -46,7 +46,7 @@ export async function openTripleReport({local = false, id} = {}) {
       id = status.report_id;
     }
     if (id) {
-      const summary = await tripleJson(batchUrl(id, 'summary'), {cache:'no-store'});
+      const summary = reportSummary(await tripleJson(batchUrl(id, 'summary'), {cache:'no-store'}));
       return {
         ...summary, id, source:'runner',
         load: key => tripleJson(batchUrl(id, `cases/${encodeURIComponent(key)}`)),
@@ -94,6 +94,12 @@ export function panelLink(report) {
 }
 
 export function matchingCase(rows, selected) {
+  const pair = selected.case.comparison_id;
+  if (pair) {
+    const group = rows.filter(row => row.case.comparison_id === pair);
+    const index = group.findIndex(row => row.key === selected.key);
+    return group.length > 1 && index >= 0 ? group[(index + 1) % group.length] : undefined;
+  }
   const setup = row => {
     const {build, modules, ...conditions} = row.case;
     return JSON.stringify(conditions);
@@ -121,6 +127,7 @@ export function incidentWindow(result, duration) {
     else if (result.triple?.scenario) {
       const metrics = result.scenario_metrics;
       anchor = metrics?.jam_at_s ?? metrics?.shove_at_s ?? metrics?.gate_at_s
+        ?? (metrics?.skate_steps?.length ? metrics.course_milestones?.threshold_high : undefined)
         ?? events.find(event => event?.id === 'gate-missed')?.time_s;
     } else anchor = result.triple?.fault?.at_s;
   }

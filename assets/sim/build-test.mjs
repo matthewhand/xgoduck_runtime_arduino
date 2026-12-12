@@ -110,7 +110,7 @@ async function refreshBuildStatus() {
     : 'Connect to the UNO Q to export a live simulation.';
   setPhysicalExport(physical?.report_run_key ?? null);
   physicalNote.textContent = physical?.recording ? 'Physical capture in progress.'
-    : physical?.report_run_key ? 'The latest physical capture is ready to export.'
+    : physical?.report_run_key ? 'Export the saved trial before starting another capture.'
     : physical?.blocked || (physical ? 'Ready for a physical capture.' : 'Connect to the UNO Q for physical capture.');
   await showComparison(trial?.report_run_key, physical?.report_run_key);
 }

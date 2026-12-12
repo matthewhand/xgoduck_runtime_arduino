@@ -22,13 +22,18 @@ LAB_ASSETS = (
     'sim/demo-ui.mjs', 'sim/qualification-replay.mjs', 'sim/skate-speed-recording.json', 'sim/skate-terrain-recording.json',
     'sim/motion-recording.json',
     'triple-m.html', 'sim/triple-m.css', 'sim/triple-m-ui.mjs', 'sim/triple-m-replay.mjs', 'sim/triple-m-report.json',
+    'attachments.html', 'sim/duckling-pocket.png', 'sim/duckling-pocket-kit.zip',
+    'sim/duckling-fit-test-kit.zip', 'sim/duckling-u1-fit-test.3mf', 'sim/duckling-u1-four-colour.3mf',
+    'sim/duckling-assembly.gif', 'sim/duckling-fit-test.gif', 'sim/duckling-fit-overview.gif',
+    'sim/duckling-u1-four-colour.gif',
+    'sim/dinosaur-tail-guard.json', 'sim/course-views.mjs',
     'sim/stock-replay.json', 'sim/v5-receiver-rail-fit-u1.3mf',
     'sim/vendor-lock.json',
     'sim/v5-torso-backpack-fit-u1.3mf', 'sim/sim-ui.mjs', 'sim/walk-ui.mjs', 'experimental.html',
     'build-test.html', 'simulate.html',
 )
-COMPANION_PAGES = ('attachments.html', 'camera-replay.html', 'dock-vision.html', 'tail-sizing.html')
-ALIASES = ('simulate.html', 'build-test.html', 'experimental.html', 'bench.html', 'triple-m.html', *COMPANION_PAGES)
+COMPANION_PAGES = ('camera-replay.html', 'dock-vision.html', 'tail-sizing.html')
+ALIASES = ('simulate.html', 'build-test.html', 'experimental.html', 'bench.html', 'triple-m.html', 'attachments.html', *COMPANION_PAGES)
 BACKEND = ('python/main.py', 'python/controller.py', 'python/policy.py',
            'python/walk_lab.py', 'python/walk_sim.py')
 MANAGED_BACKEND = ('python/physical_trial.py',)
@@ -97,7 +102,7 @@ def triple_recordings(raw):
         keys.add(key)
         result = row.get('result')
         summary['cases'].append({**row, 'result': None if result is None else
-                                {name: value for name, value in result.items() if name != 'trace'}})
+                                {name: value for name, value in result.items() if name not in ('trace', 'attachments', 'guard_mesh')}})
         if result and result.get('trace'):
             files[f'{TRIPLE_PREFIX}case-{report_id}-{key}.json'] = compact_json_bytes(row)
     index = compact_json_bytes(summary)

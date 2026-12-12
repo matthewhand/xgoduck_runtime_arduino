@@ -57,8 +57,15 @@
 .viewport-actions{position:absolute;z-index:2;right:12px;top:10px;display:flex;gap:6px}
 .viewport-actions button{font-size:11px;min-height:44px;padding:6px 10px;background:#101c25ed}
 .viewport-actions button:hover:not(:disabled){background:#284039}
+.course-inset{position:absolute;z-index:2;top:62px;right:12px;width:clamp(116px,31%,330px);aspect-ratio:16/10;overflow:hidden;border-color:#75978f;padding:0;background:#0c1720;box-shadow:0 5px 20px #061019ad}
+.course-inset span{position:absolute;z-index:1;right:5px;bottom:5px;border-radius:4px;padding:2px 5px;background:#0c1720e8;color:#d5f3e8;font-size:10px}
+#viewport:has(.course-inset:not([hidden])) .scene-label{right:106px}
+#viewport:has(.course-inset:not([hidden])) #scene-mode{background:#0c1720d6;border-radius:4px;padding:3px 5px}
+#viewport.course-wide .viewport-help{visibility:hidden}
+.is-fullscreen .course-inset{top:calc(62px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right))}
 .viewport-actions.triple-viewport-actions{inset:auto 8px 28px;justify-content:center;flex-wrap:wrap}
 #viewport:has(.triple-viewport-actions:not([hidden])) .dock-contact-overlay{bottom:78px}
+#viewport:has(.triple-viewport-actions:not([hidden])) #skate-hud{bottom:78px}
 #viewport:has(.triple-viewport-actions:not([hidden])) .scene-label{right:110px}
 #viewport:has(.triple-viewport-actions:not([hidden])) .scene-label .status-dot{flex:none}
 .dock-overhead[aria-pressed=true]{background:#284039;border-color:#597d73;color:#bbf4dc}
@@ -153,6 +160,7 @@
 .is-fullscreen .viewport-actions{right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top))}
 .is-fullscreen .viewport-actions.triple-viewport-actions{top:auto;bottom:calc(57px + env(safe-area-inset-bottom))}
 .is-fullscreen #viewport:has(.triple-viewport-actions:not([hidden])) .dock-contact-overlay{bottom:calc(107px + env(safe-area-inset-bottom))}
+.is-fullscreen #viewport:has(.triple-viewport-actions:not([hidden])) #skate-hud{bottom:calc(107px + env(safe-area-inset-bottom))}
 .is-fullscreen .walk-hud,.is-fullscreen .dock-contact-overlay{bottom:calc(66px + env(safe-area-inset-bottom))}
 .is-fullscreen .sim-controls{
   position:absolute;

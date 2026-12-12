@@ -1,6 +1,7 @@
 """Check a committed Duck Lab release and its rollback on a temporary offline app."""
 
 import argparse
+import re
 from importlib import import_module
 from pathlib import Path
 from shutil import copyfile
@@ -25,6 +26,11 @@ def check(base):
         bundle = root / 'release.zip'
         release = deploy.package(bundle, 'HEAD', base)
         with ZipFile(bundle) as archive:
+            lab = 'files/assets/experiments/'
+            gallery = archive.read(lab + 'attachments.html').decode()
+            for asset in re.findall(r'"(duckling-[\w.-]+)"', gallery):
+                assert archive.read(lab + 'sim/' + asset), asset
+            assert archive.read(lab + 'sim/course-views.mjs')
             for name in POLICY_BACKEND:
                 assert archive.read('files/' + name) == deploy.git('show', f'{release}:{name}'), name
                 assert archive.read('base/' + name) == deploy.git('show', f'{base}:{name}'), name

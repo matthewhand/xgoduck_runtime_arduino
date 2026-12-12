@@ -223,6 +223,8 @@ def wheel_jam_release(sim, case, capture, tilt, engage_lock, load_roller):
 def walking_fall_recovery(sim, case, capture, tilt):
     np, data = sim.np, sim.data
     fault = case['fault']
+    force = fault.get('force_n', SHOVE_N)
+    tip = fault['tip']
     first_slot = round(fault['at_s'] / SLOT_S)
     last_slot = first_slot + round(GATE_DEADLINE_S / SLOT_S)
     shove_slots = round(SHOVE_S / SLOT_S)
@@ -266,12 +268,13 @@ def walking_fall_recovery(sim, case, capture, tilt):
                     shove_slot = slot
                     theta = heading(sim)
                     forward_x, forward_y = math.cos(theta), math.sin(theta)
-                    fx, fy = (-forward_x, -forward_y) if fault['tip'] == 'back' else (forward_y, -forward_x)
-                    fx, fy = SHOVE_N * fx, SHOVE_N * fy
+                    fx, fy = {'back': (-forward_x, -forward_y), 'front': (forward_x, forward_y),
+                              'right': (forward_y, -forward_x), 'left': (-forward_y, forward_x)}[tip]
+                    fx, fy = force * fx, force * fy
                     data.xfrc_applied[sim.trunk] = applied_wrench + (
                         fx, fy, 0., -SHOVE_HEIGHT_M * fy, SHOVE_HEIGHT_M * fx, 0.)
                     phase = 'Shoved while walking'
-                    mark(events, 'shove', f"{fault['tip'].capitalize()} shove", data.time)
+                    mark(events, 'shove', f"{tip.capitalize()} shove", data.time)
                 elif slot >= last_slot:
                     mark(events, 'gate-missed', 'Walking gate missed', data.time)
                     break
@@ -347,7 +350,7 @@ def walking_fall_recovery(sim, case, capture, tilt):
     outcome = ('Gate not exercised' if skipped else 'Did not regain upright walking'
                if resumed_at is None else failure or 'Got up and walked forward')
     shove_at = next((event['time_s'] for event in events if event['id'] == 'shove'), None)
-    metrics = dict(shove_at_s=shove_at, shove_n=SHOVE_N, shove_s=SHOVE_S, shove_height_m=SHOVE_HEIGHT_M,
+    metrics = dict(shove_at_s=shove_at, shove_n=force, shove_s=SHOVE_S, shove_height_m=SHOVE_HEIGHT_M,
                    fall_at_s=fall_at, getup_at_s=getup_at, walk_resumed_at_s=resumed_at, recovery_s=recovery_s,
                    resumed_forward_m=resumed_forward, resumed_footfalls=resumed_feet,
                    alternating_footfalls=alternating, transitions=sim.recovery.transitions)

@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+import triple_m_shards as shards
 from triple_m_batches import BatchStore, atomic_json, publish_latest, read_json
 
 
@@ -20,6 +21,24 @@ def sample_result():
 
 
 class BatchChecks(unittest.TestCase):
+    def test_shards_match_single_batch(self):
+        options = dict(scenarios=['wheel-jam-release', 'fall-recovery'])
+        manifest = shards.make_manifest(options, 2)
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            reference = triple_m.run_batch(options, 2, root / 'reference')
+            self.assertEqual(reference['compute']['errors'], 0)
+            parts = [shards.run_shard(manifest, i, 2, root / str(i)) for i in (1, 2)]
+            merged = shards.merge_reports(manifest, parts[::-1])
+            self.assertEqual(len(merged['cases']), len(reference['cases']))
+            for expected, actual in zip(reference['cases'], merged['cases']):
+                self.assertEqual(actual['key'], expected['key'])
+                self.assertEqual(actual['state'], expected['state'])
+                self.assertEqual(actual['result']['trace'], expected['result']['trace'])
+            for invalid in (parts[:1], parts * 2, [dict(parts[0], manifest_id='other'), parts[1]]):
+                with self.assertRaises(ValueError):
+                    shards.merge_reports(manifest, invalid)
+
     def test_unrelated_changes_reuse_case_keys(self):
         plan = triple_m.plan_batch(OPTIONS)
         cases = [row['key'] for row in plan['cases']]

@@ -40,7 +40,7 @@ TERRAINS = {
 }
 
 
-def surface_model(terrain):
+def surface_model(terrain, *, attachment=None):
     import mujoco as mj
 
     terrain = dict(terrain)
@@ -69,8 +69,10 @@ def surface_model(terrain):
         if 'axle_damping' in terrain:
             floor.solref = [.04, 1]
             floor.priority = 2
+        if attachment is not None:
+            attachment(spec)
 
-    sim = WalkSimulation(0, 0, configure=configure if terrain else None, skates=True)
+    sim = WalkSimulation(0, 0, configure=configure if terrain or attachment else None, skates=True)
     if 'axle_damping' in terrain:
         for name in WHEEL_NAMES:
             sim.model.dof_damping[sim.model.joint(name).dofadr[0]] = terrain['axle_damping']
@@ -79,10 +81,11 @@ def surface_model(terrain):
     return sim, terrain, (floor_geoms, ground_quat, ground_slope)
 
 
-def run(sim, policy, speed, profile, grip, heading, *, record=False, surface=None):
+def run(sim, policy, speed, profile, grip, heading, *, record=False, surface=None,
+        controller=None, extra_frame=None, posture=None, actuator=None):
     model, data, mj = sim.model, sim.data, sim.mj
     mj.mj_resetDataKeyframe(model, data, model.key('home').id)
-    ramp, swizzle, steering = PROFILES.get(profile, (0, 0, 0))
+    ramp, swizzle, steering = controller if controller is not None else PROFILES.get(profile, (0, 0, 0))
     floor_geoms, ground_quat, (rise_x, rise_y) = surface or ({sim.floor}, (1., 0., 0., 0.), (0., 0.))
     model.geom_friction[[*floor_geoms, *sim.feet], 0] = grip
     root = sim.root
@@ -98,14 +101,18 @@ def run(sim, policy, speed, profile, grip, heading, *, record=False, surface=Non
     mj.mj_forward(model, data)
     origin_x, origin_y = map(float, data.qpos[root:root + 2])
     positions, trace = [origin_x], []
+    pitches = []
     max_side = 0.
     failure = None
+    floor_hits = []
 
     def sample():
         trace.append(dict(time_s=round(float(data.time), 3),
                           root=data.qpos[root:root + 7].round(6).tolist(),
                           joints_rad=dict(zip(JOINT_IDS, data.qpos[sim.qpos].round(6).tolist())),
                           wheels_rad=data.qpos[wheels].round(6).tolist()))
+        if extra_frame is not None:
+            trace[-1].update(extra_frame())
 
     if record:
         sample()
@@ -121,20 +128,37 @@ def run(sim, policy, speed, profile, grip, heading, *, record=False, surface=Non
                 yaw = math.atan2(2 * (w * qz + qx * qy), 1 - 2 * (qy * qy + qz * qz))
                 target = math.atan2(origin_y - data.qpos[root + 1], .35)
                 yaw_command = max(-.45, min(.45, steering * (target - yaw)))
-            data.ctrl[sim.actuators] = roller_target(sim, policy, [speed * gain, lateral, yaw_command])
+            command = [speed * gain, lateral, yaw_command]
+            if actuator is not None:
+                data.ctrl[sim.actuators] = actuator(sim, policy, command, time)
+            elif posture:
+                pitch, neck, head = posture
+                lean = min(1., max(0., (time - .6) / 1.4))
+                data.ctrl[sim.actuators] = roller_target(sim, policy, command,
+                    pitch_reference_rad=math.radians(pitch * lean),
+                    head=[math.radians(neck * lean), math.radians(head * lean), 0., 0.])
+            else:
+                data.ctrl[sim.actuators] = roller_target(sim, policy, command)
         mj.mj_step(model, data, nstep=SUBSTEPS)
         x, y, z, _, qx, qy, _ = map(float, data.qpos[root:root + 7])
+        if data.time >= 2.5:
+            qw, qz = data.qpos[[root + 3, root + 6]]
+            pitches.append(math.degrees(math.asin(max(-1., min(1., 2 * (qw*qy - qz*qx))))))
         positions.append(x)
         max_side = max(max_side, abs(y - origin_y))
         if not all(math.isfinite(value) for value in (x, y, z, qx, qy)):
             raise RuntimeError('The rollout produced a non-finite pose')
         if z - x * rise_x - y * rise_y < .085 or 1 - 2 * (qx * qx + qy * qy) < .70:
             failure = 'Lost balance'
-        elif any(contact.dist < -.00015 and any(geom in floor_geoms for geom in contact.geom)
-                 and not any(geom in sim.feet for geom in contact.geom) for contact in data.contact):
-            failure = 'Body touched floor'
-        elif max_side > LANE_HALF_WIDTH:
-            failure = 'Left lane'
+        else:
+            other_geoms = {b if a in floor_geoms else a for contact in data.contact
+                           if contact.dist < -.00015 for a, b in (contact.geom,)
+                           if (a in floor_geoms or b in floor_geoms) and a not in sim.feet and b not in sim.feet}
+            if other_geoms:
+                floor_hits = sorted(model.geom(geom).name for geom in other_geoms)
+                failure = 'Body touched floor'
+            elif max_side > LANE_HALF_WIDTH:
+                failure = 'Left lane'
         if record and (tick % 2 == 1 or tick == total_slots - 1 or failure):
             sample()
         if failure:
@@ -146,9 +170,12 @@ def run(sim, policy, speed, profile, grip, heading, *, record=False, surface=Non
     result = dict(grip=grip, heading_deg=heading, failure=failure,
                   elapsed_s=round(float(data.time), 3), forward_m=round(distance, 4),
                   average_m_s=round(distance / float(data.time), 4),
-                  peak_half_second_m_s=round(peak_speed, 4), max_side_m=round(max_side, 4))
+                  peak_half_second_m_s=round(peak_speed, 4), max_side_m=round(max_side, 4),
+                  mean_forward_lean_deg=round(sum(pitches) / len(pitches), 2) if pitches else None)
     if record:
         result['trace'] = trace
+        if floor_hits:
+            result['nonwheel_floor_contacts'] = floor_hits
     return result
 
 

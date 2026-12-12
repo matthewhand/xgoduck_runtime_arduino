@@ -47,9 +47,9 @@ the time from the first recorded fall to the return to walking. A dash means
 that interval was unavailable, even if a later recovery completed.
 Verify standing and walking in the physical checklist. The physical report
 uses controller phase timestamps and does not measure translation.
-Keep **Heading hold** at the same setting throughout each capture. Changing it
-can end the recording before the return to walking. A null `fall_to_walk_s`
-means the recorder could not measure that interval.
+Changing **Heading hold** during recovery keeps the capture running. Physical
+timing starts at the first torque-enabled observation of the recovery pose.
+If that observation is missing, the interval is unavailable.
 
 Use **Experimental** in the footer to reach the full simulation workspace,
 attachments, docking, and vision studies. Existing mode links such as

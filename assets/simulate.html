@@ -8,7 +8,7 @@
     if (!location.search && !location.hash) location.replace('build-test.html');
     if (new URLSearchParams(location.search).get('stock') === '1') document.documentElement.classList.add('stock-view');
   </script>
-  <link rel="stylesheet" href="sim/sim.css?v=22">
+  <link rel="stylesheet" href="sim/sim.css?v=25">
   <script type="importmap">{"imports":{"three":"./sim/vendor/three/three.webgpu.js"}}</script>
 </head>
 <body>
@@ -27,6 +27,7 @@
             <span id="skate-run-label"></span><span>Forward <b id="skate-distance">0.00 m</b></span>
           </div>
           <div class="viewport-help">Drag to orbit <span>·</span> Pinch or scroll to zoom</div>
+          <button id="course-inset" class="course-inset" type="button" hidden><span>Course view</span></button>
           <div class="dock-contact-overlay" id="dock-contact-overlay" hidden></div>
           <div class="viewport-actions">
             <button type="button" class="dock-overhead" id="dock-overhead" aria-pressed="false" hidden>Overhead</button>
@@ -35,6 +36,7 @@
           <div class="viewport-actions triple-viewport-actions" id="triple-viewport-actions" hidden>
             <button type="button" id="triple-next-failure" hidden>Next failure</button>
             <button type="button" id="triple-compare" hidden>Show backpack</button>
+            <button type="button" id="tail-guard-scene" hidden>Skate guards</button>
           </div>
         </div>
       </section>
@@ -128,6 +130,14 @@
             </div>
             <div id="qualification-controls" hidden>
               <div id="qualification-selectors">
+                <div id="obstacle-build-field" hidden>
+                  <label class="range-label" for="obstacle-build">Backpack layout</label>
+                  <select id="obstacle-build"></select>
+                </div>
+                <div id="obstacle-start-field" hidden>
+                  <label class="range-label" for="obstacle-start">Course start</label>
+                  <select id="obstacle-start"></select>
+                </div>
                 <div id="qualification-case-field">
                   <label class="range-label" for="qualification-case">Entry</label>
                   <select id="qualification-case"></select>
@@ -250,5 +260,5 @@
   <p id="error" class="error" role="alert" hidden></p>
 </main>
 <script>window.addEventListener('error',function(e){const box=document.getElementById('error');box.hidden=false;box.textContent='Duck Lab: '+(e.message||'Could not load the simulator. Reload the page.');});window.addEventListener('unhandledrejection',function(e){const box=document.getElementById('error');box.hidden=false;box.textContent='Duck Lab: '+(e.reason?.message||String(e.reason));});</script>
-<script type="module" src="sim/sim-ui.mjs?v=a14c6814"></script>
+<script type="module" src="sim/sim-ui.mjs?v=94"></script>
 </body></html>

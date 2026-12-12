@@ -30,6 +30,15 @@ class RebootPage(BaseHTTPRequestHandler):
             self.send_header('Allow', allow)
         self.end_headers()
         self.wfile.write(body)
+        if self.command == 'POST' and status >= 400:
+            # Windows can discard a response if the socket closes with unread
+            # form data. Finish sending first, then drain at most one small read.
+            try:
+                self.connection.shutdown(socket.SHUT_WR)
+                self.connection.settimeout(.1)
+                self.rfile.read1(1024)
+            except OSError:
+                pass  # The client already closed or withheld its request body.
 
     def valid_host(self):
         ip, port = self.connection.getsockname()

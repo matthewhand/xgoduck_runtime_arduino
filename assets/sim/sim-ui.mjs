@@ -3,12 +3,13 @@ import {OrbitControls} from './vendor/three/OrbitControls.js';
 import {DuckSimulation, parsePose} from './sim-core.mjs?v=4';
 import {WalkPanel} from './walk-ui.mjs?v=7';
 import {DemoCircuit} from './demo-ui.mjs?v=3';
-import {QualificationReplay, SKATE_TURN_LOOP, loadDockCase, usesSkates} from './qualification-replay.mjs?v=31de93d4';
-import {caseState, matchingCase, openTripleReport, panelLink, replayable, tripleTrial} from './triple-m-replay.mjs?v=1';
+import {QualificationReplay, SKATE_TURN_LOOP, loadDockCase, usesSkates} from './qualification-replay.mjs?v=29';
+import {caseState, matchingCase, openTripleReport, panelLink, replayable, tripleTrial} from './triple-m-replay.mjs?v=4';
 import {GuardPreview} from './guard-preview.mjs?v=10';
 import {DOCK_DESIGNS, dockSurfaceGeometry} from './dock-preview.mjs?v=7';
 import {SKATE_SURFACES} from './skate-terrain.mjs';
 import {mountMatrixControls} from './matrix-ui.mjs?v=2';
+import {CourseViews} from './course-views.mjs?v=2';
 
 import {modPolicyStatus} from './mod-policy.mjs?v=4';
 import {loadModPreview, showModLayers} from './mod-preview.mjs?v=2';
@@ -71,7 +72,7 @@ const walk = new WalkPanel();
 const demo = new DemoCircuit(walk, showDemoScene, updateDemoStatus);
 const rolloutMode = name => name === 'walk' || name === 'explore';
 const playground = name => name === 'physics' || name === 'skates';
-let sim, renderer, orbit, camera, scene;
+let sim, renderer, orbit, camera, scene, courseViews;
 let stockSim, skateSim, skateLoad, workspaceRequest = 0, wheelsExploded = false;
 let mode = 'pose', running = false, gait = false, gaitTime = 0, selected = 32;
 let demoMode = false;
@@ -87,8 +88,9 @@ let searchWorld, searchBeacon, searchWaypoint, wallGeometry, wallMaterial;
 let terrain, towLine, towPoint, skateTrack;
 let floorGroup, ground, grid, shownSkateTerrain, visibleSprintTiles;
 const sprintTiles = new Map();
-let replay, lastReplayPose, replayModules = [];
-let tripleRows = [], tripleFailures = [];
+let sprintCourse;
+let replay, lastReplayPose, replayModules = [], dinosaurGuard;
+let tripleRows = [], tripleFailures = [], obstacleMatrix = false, completedObstacleReport;
 let motionBall;
 let dockOverhead = false;
 let modPreview, modLoad, dino, dinoModule, dinoLoad, skinModule;
@@ -99,6 +101,11 @@ const assemblyCamera = assembly => assembly === 'dock' ? 'dock' : assembly === '
 
 function sprintGroundHeight(config, x, y) {
   if (!config) return 0;
+  if (config.course?.length) {
+    const part = config.course.find(section => x <= section.to_x) ?? config.course.at(-1);
+    const t = (x - part.from_x) / (part.to_x - part.from_x);
+    return THREE.MathUtils.lerp(part.from_z, part.to_z, t);
+  }
   const radians = THREE.MathUtils.degToRad;
   return x * Math.tan(radians(config.grade_deg ?? 0)) + y * Math.tan(radians(config.cross_deg ?? 0));
 }
@@ -119,6 +126,11 @@ function resetCamera() {
   }
   if (mode === 'hardware') {
     setHardwareCamera(assemblyCamera(hardwareAssembly));
+    return;
+  }
+  const recording = replay?.trial?.result;
+  if (mode === 'replay' && (recording?.tailGuardComparison || recording?.skate?.terrain?.obstacles?.length)) {
+    setTailCamera(true);
     return;
   }
   if (mode === 'explore') {
@@ -194,10 +206,20 @@ function setHardwareCamera(view = 'rear') {
   orbit.update();
 }
 
-function setTailCamera() {
+function setTailCamera(comparison = false) {
   const [x, y, h] = sim.data.qpos;
-  orbit.target.set(x - .07, y, h - .025);
-  camera.position.copy(orbit.target).add(new THREE.Vector3(-.14, -.45, .12));
+  if (comparison && replay.trial?.result.triple?.scenario?.kind === 'skate-getup') {
+    const fixtures = replay.trial.result.skate?.terrain?.obstacles ?? [];
+    const platformHeight = Math.max(0, ...fixtures.map(({center_m, size_m}) => center_m[2]+size_m[2]/2));
+    orbit.target.set(x, y, .08 + .7*platformHeight);
+    const distance = Math.max(1, .92 / camera.aspect) * (1+1.3*platformHeight);
+    camera.position.copy(orbit.target).add(new THREE.Vector3(-.18, -.66, .27).multiplyScalar(distance));
+    orbit.update();
+    return;
+  }
+  orbit.target.set(x - (comparison ? .025 : .07), y, h - .025);
+  camera.position.copy(orbit.target).add(comparison ? new THREE.Vector3(-.13, -.54, .16)
+    : new THREE.Vector3(-.14, -.45, .12));
   orbit.update();
 }
 
@@ -323,6 +345,76 @@ function showSprintTerrain(config) {
   if (config === shownSkateTerrain) return;
   shownSkateTerrain = config;
   if (visibleSprintTiles) visibleSprintTiles.visible = false;
+  if (sprintCourse) {
+    scene.remove(sprintCourse);
+    sprintCourse.traverse(object => {
+      object.geometry?.dispose();
+      object.material?.dispose();
+      if (object.isInstancedMesh) object.dispose();
+    });
+    sprintCourse = undefined;
+  }
+  floorGroup.visible = !config?.course;
+  if (config?.course || config?.obstacles?.length) {
+    sprintCourse = new THREE.Group();
+    const lines = [];
+    for (const part of config.course ?? []) {
+      const {from_x:a, to_x:b, from_z:h, to_z:k, color} = part;
+      const edge = config.half_width_m;
+      const depth = part.grout_depth_m ?? 0;
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(
+        [a,-edge,h-depth, b,-edge,k-depth, b,edge,k-depth, a,edge,h-depth], 3));
+      geometry.setIndex([0,1,2, 0,2,3]);
+      geometry.computeVertexNormals();
+      const paint = new THREE.Color().setRGB(...color, THREE.SRGBColorSpace);
+      sprintCourse.add(new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
+        color:depth ? paint.clone().multiplyScalar(.42) : paint, roughness:.92,
+      })));
+      if (part.tile_m) {
+        const columns = Math.max(1, Math.round((b-a)/part.tile_m));
+        const rows = Math.max(1, Math.round(2*edge/part.tile_m));
+        const dx = (b-a)/columns, dy = 2*edge/rows;
+        const tiles = new THREE.InstancedMesh(new THREE.BoxGeometry(dx-part.gap_m, dy-part.gap_m, depth),
+          new THREE.MeshStandardMaterial({roughness:.92}), columns*rows);
+        for (let col=0; col<columns; col++) for (let row=0; row<rows; row++) {
+          const index = col*rows+row;
+          matrix.makeTranslation(a+(col+.5)*dx, -edge+(row+.5)*dy, h-depth/2);
+          tiles.setMatrixAt(index, matrix);
+          tiles.setColorAt(index, (row+col)%2 ? paint : paint.clone().multiplyScalar(.78));
+        }
+        sprintCourse.add(tiles);
+      }
+      for (const y of [-.15,.15]) lines.push(a,y,h+.002, b,y,k+.002);
+      lines.push(a,-edge,h+.002, a,edge,h+.002);
+    }
+    if (lines.length) {
+      const guides = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(lines, 3));
+      sprintCourse.add(new THREE.LineSegments(guides, new THREE.LineBasicMaterial({color:'#b6c6ca'})));
+    }
+    for (const {center_m, size_m, color='#be7146'} of config.obstacles ?? []) {
+      const geometry = new THREE.BoxGeometry(...size_m);
+      const fixture = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({color, roughness:.9}));
+      fixture.position.fromArray(center_m);
+      fixture.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry),
+        new THREE.LineBasicMaterial({color:'#b9c3c0'})));
+      sprintCourse.add(fixture);
+    }
+    if (Number.isFinite(config.finish_x_m)) {
+      const [left, right] = config.finish_y_m;
+      const squares = 12, size = (right-left)/squares;
+      const finish = new THREE.InstancedMesh(new THREE.PlaneGeometry(.12, size),
+        new THREE.MeshBasicMaterial(), squares);
+      const cream = new THREE.Color('#cde9d7'), charcoal = new THREE.Color('#263941');
+      for (let index=0; index<squares; index++) {
+        matrix.makeTranslation(config.finish_x_m, left+(index+.5)*size, .001);
+        finish.setMatrixAt(index, matrix);
+        finish.setColorAt(index, index%2 ? cream : charcoal);
+      }
+      sprintCourse.add(finish);
+    }
+    scene.add(sprintCourse);
+  }
   if (config?.tile_m) {
     if (!sprintTiles.has(config.label)) sprintTiles.set(config.label, sprintTileMesh(config));
     visibleSprintTiles = sprintTiles.get(config.label);
@@ -333,13 +425,14 @@ function showSprintTerrain(config) {
   floorGroup.position.z = -(config?.grout_depth_m ?? 0);
   skateTrack.rotation.copy(floorGroup.rotation);
   ground.material.color.set(config?.axle_damping ? '#4b405b' : '#15252c');
-  grid.visible = !config?.axle_damping;
+  grid.visible = !config?.axle_damping && !config?.course;
 }
 
 function updateSkateScene() {
   const recording = mode === 'replay' && replay.trial?.result.skate;
   const tripleLane = mode === 'replay' && replay.trial?.result.triple?.lane;
-  skateTrack.visible = Boolean(recording || tripleLane);
+  const recovery = replay.trial?.result.triple?.scenario?.kind === 'skate-getup';
+  skateTrack.visible = Boolean(recording || tripleLane) && !recording?.terrain?.course && !recovery;
   showSprintTerrain(recording?.terrain);
   for (const [name, group] of Object.entries(terrain)) group.visible = mode === 'skates' && sim.surface === name;
   const tow = mode === 'skates' && sim.tow;
@@ -449,13 +542,23 @@ function updateModeText() {
   $('qualification-variant-field').hidden = Boolean(skateTerrain || motion || triple);
   $('triple-panel-link').hidden = !triple;
   const selectedCase = tripleRows.find(row => row.key === triple?.key);
-  const matched = selectedCase && matchingCase(tripleRows, selectedCase);
+  const matched = compareReplayMatch(selectedCase);
   $('triple-compare').hidden = !matched;
-  if (matched) $('triple-compare').textContent = matched.case.build === 'stock' ? 'Show stock' : 'Show backpack';
+  if (matched) {
+    const variant = matched.case.comparison_variant;
+    $('triple-compare').textContent = obstacleMatrix ? (matched.case.build.endsWith('-tilt') ? 'Show forward tilt' : 'Show standard head')
+      : variant ? `Show ${variant}` : matched.case.build === 'stock' ? 'Show stock' : 'Show backpack';
+  }
+  for (const field of ['obstacle-build-field', 'obstacle-start-field']) $(field).hidden = !triple || !obstacleMatrix;
+  const walking = selectedCase?.case.comparison_id === 'walk-lean';
+  const tailScene = tailComparisonScene(selectedCase);
+  $('tail-guard-scene').hidden = !tailScene;
+  if (tailScene) $('tail-guard-scene').textContent = walking ? 'Skate guards' : 'Forward walk';
   $('triple-next-failure').hidden = !triple || tripleFailures.length < 2;
-  $('triple-viewport-actions').hidden = $('triple-compare').hidden && $('triple-next-failure').hidden;
+  $('triple-viewport-actions').hidden = !tailScene && $('triple-compare').hidden && $('triple-next-failure').hidden;
   $('qualification-variant-field').querySelector('label').textContent = skateReplay ? 'Run' : 'Design';
-  $('skate-speed-data').hidden = $('skate-hud').hidden = !skateReplay;
+  $('skate-hud').hidden = !skateReplay;
+  $('skate-speed-data').hidden = !skateReplay || Boolean(skateTerrain?.course || skateTerrain?.obstacles);
   $('motion-research').hidden = !motion;
   if (motion) {
     const credit = $('motion-credit');
@@ -514,6 +617,9 @@ function updateModeText() {
   $('mode-note').textContent = mode === 'physics'
     ? 'Try a drop, a nudge, or lower gravity. Select Walking policy to let the trained controller balance the Duck.'
     : skates ? 'Replay the fastest roller-policy run or try a passive roll on the selected surface.'
+    : replaying && replay.trial?.result.dinosaurGuard?.length
+      ? (replay.trial.result.dinosaurGuardOverlay ? 'Dinosaur scale cover preview on the recorded skate motion.'
+        : `Recorded ${skateReplay ? 'skate' : 'walk'} trial with this guard’s simulated mass and contacts.`)
     : skateTerrain ? 'Each clip shows the fastest clean setting for that surface. Choose a surface or cycle through all of them.'
     : skateReplay ? 'Recorded MuJoCo trial. Compare the shipped roller policy from rest with the previous passive push.'
     : triple ? 'Recorded CPU simulation. Switch builds to compare the same test conditions.'
@@ -567,7 +673,9 @@ function setMode(next) {
   if (changedWalk) { walkRun = null; resetCamera(); }
   if (changedReplay) {
     lastReplayPose = null;
-    updateReplayModules(mode === 'replay' ? replay.trial?.modules : []);
+    const trial = mode === 'replay' ? replay.trial : null;
+    updateReplayModules(trial?.modules, trial?.result.dock, trial?.result.attachments, trial?.result.dinosaurGuard,
+      trial?.result.guard_finish);
     if (mode === 'replay') applyReplayPose();
     resetCamera();
   }
@@ -773,30 +881,71 @@ async function openTripleReplay() {
   const status = $('qualification-status');
   status.textContent = 'Loading Triple M cases…';
   try {
-    const report = await openTripleReport({local:query.get('source') === 'local', id:query.get('report')});
-    const rows = report.cases.filter(replayable);
+    const id = query.get('report');
+    const report = completedObstacleReport?.id === id ? completedObstacleReport
+      : await openTripleReport({local:query.get('source') === 'local', id});
+    const suite = query.get('suite');
+    const layouts = report.training?.backpack_layouts;
+    if (layouts && report.state === 'complete') completedObstacleReport = report;
+    const build = layouts ? query.get('build') : null;
+    const trial = layouts ? query.get('obstacleTrial') : null;
+    const eligible = report.cases.filter(row => !suite || row.case.suite === suite);
+    const rows = eligible.filter(row => replayable(row) && (!build || row.case.build === build)
+      && (!trial || row.case.trial_index === Number(trial)));
     const failures = rows.filter(row => caseState(row) === 'failed');
     const all = query.get('all') === '1';
     const ordered = all ? rows : failures;
     const requested = query.get('case');
-    const selected = requested ? rows.find(row => row.key === requested || row.label === requested) : ordered[0];
+    const start = query.get('start');
+    const selected = requested ? rows.find(row => row.key === requested || row.label === requested)
+      : ordered.find(row => row.key === start) ?? ordered[0];
     if (!selected) throw new Error(requested ? 'The selected case is unavailable in this report.'
       : all ? 'This report has no recorded cases.' : 'This report has no recorded failures.');
     const loadCase = async key => {
       const row = await report.load(key);
       if (!row || row.key !== key || !row.result?.trace?.length) throw new Error('This case has no recording.');
       const trial = tripleTrial(row);
+      if (row.case.comparison_id === 'walk-lean') trial.triple.lane = false;
+      const scales = row.case.build === 'scales';
+      const overlay = row.case.build === 'curved' && trial.attachments?.some(part => part.capsule_m);
+      trial.tailGuardComparison = Boolean(trial.guard_mesh?.length) || scales || row.case.build === 'runners';
+      if (trial.guard_mesh?.length) {
+        trial.dinosaurGuard = trial.guard_mesh;
+      } else if ((scales || overlay) && query.get('guard') !== 'rails') {
+        dinosaurGuard ??= readReplayJson('./dinosaur-tail-guard.json?v=2').catch(() => {
+          dinosaurGuard = undefined;
+          return [];
+        });
+        trial.dinosaurGuard = await dinosaurGuard;
+        trial.dinosaurGuardOverlay = !scales;
+      }
       if (usesSkates(trial)) await prepareSkates();
       return {'Triple M':{[key]:trial}};
     };
     const recording = await loadCase(selected.key);
     if (!current()) return;
     tripleRows = rows;
+    obstacleMatrix = Boolean(layouts);
+    if (layouts) {
+      const buildList = Array.from(new Set(eligible.map(row => row.case.build)));
+      $('obstacle-build').replaceChildren(new Option('All layouts', ''),
+        ...buildList.map(name => {
+          const runs = eligible.filter(row => row.case.build === name);
+          const passed = runs.filter(row => row.state === 'passed').length;
+          return new Option(`${layouts[name].label} (${passed}/${runs.length} clean)`, name);
+        }));
+      $('obstacle-build').value = build ?? '';
+      const starts = Array.from(new Set(eligible.map(row => row.case.trial_index)));
+      $('obstacle-start').replaceChildren(new Option('All starts', ''),
+        ...starts.map(index => new Option(`Trial ${index}`, index)));
+      $('obstacle-start').value = trial ?? '';
+    }
     tripleFailures = failures.map(row => row.key);
     $('triple-panel-link').href = panelLink(report);
     replay.setRecording(recording, {
       scenario:selected.key, alternate:!requested, cycleCases:ordered.map(row => row.key),
-      cycleLabel:all ? 'Cycle cases' : 'Cycle failures', incident:caseState(selected) === 'failed',
+      cycleLabel:all ? 'Cycle cases' : 'Cycle failures',
+      incident:query.get('full') !== '1' && caseState(selected) === 'failed',
       caseOptions:rows.map(row => [row.key, row.label]), caseLoader:loadCase,
     });
     running = true;
@@ -811,9 +960,18 @@ function comparableTime(result) {
   return metrics?.gate_at_s ?? metrics?.shove_at_s ?? result.triple?.fault?.at_s;
 }
 
+function compareReplayMatch(selected) {
+  if (!selected) return null;
+  if (!obstacleMatrix) return matchingCase(tripleRows, selected);
+  const {build, trial_index} = selected.case;
+  if (!build.startsWith('heavy-')) return null;
+  const other = build.endsWith('-tilt') ? build.replace(/-tilt$/, '-standard') : build.replace(/-standard$/, '-tilt');
+  return tripleRows.find(row => row.case.build === other && row.case.trial_index === trial_index);
+}
+
 function compareTripleCase() {
   const selected = tripleRows.find(row => row.key === replay.case);
-  const other = selected && matchingCase(tripleRows, selected);
+  const other = compareReplayMatch(selected);
   if (!other) return;
   const now = replay.time;
   const source = comparableTime(replay.trial.result);
@@ -824,6 +982,13 @@ function compareTripleCase() {
       return Number.isFinite(source) && Number.isFinite(target) ? now + target - source : now;
     },
   });
+}
+
+function tailComparisonScene(selected) {
+  const group = selected?.case.comparison_id;
+  if (!selected?.case.build || !['walk-lean', 'guards', 'lean'].includes(group)
+      || !tripleRows.some(row => row.case.comparison_id === 'walk-lean')) return;
+  return tripleRows.find(row => row.case.comparison_id === (group === 'walk-lean' ? 'guards' : 'walk-lean'));
 }
 
 async function openStockReplay() {
@@ -914,7 +1079,7 @@ function rolloutPacket() {
   return Boolean(sample?.arena) === (mode === 'explore') ? sample : null;
 }
 
-function updateReplayModules(modules = [], dock) {
+function updateReplayModules(modules = [], dock, attachments = [], scaleGuard = [], guardFinish) {
   for (const {mesh} of replayModules) {
     scene.remove(mesh);
     mesh.geometry.dispose();
@@ -954,6 +1119,39 @@ function updateReplayModules(modules = [], dock) {
     scene.add(mesh);
     replayModules.push({mesh, parent, name:module.name, color});
   }
+  const trunk = scaleGuard.length ? sim.mj.mj_name2id(sim.model, sim.mj.mjtObj.mjOBJ_BODY.value, 'trunk_base') : -1;
+  const clearGuard = guardFinish === 'clear' && query.get('finish') !== 'opaque';
+  for (const part of scaleGuard) {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(part.vertices_m, 3));
+    geometry.setIndex(part.triangles);
+    geometry.computeVertexNormals();
+    const color = clearGuard ? '#c7e2e5' : part.color;
+    const surface = clearGuard ? {color, roughness:.24, transparent:true, opacity:.34, depthWrite:false}
+      : {color, roughness:.66};
+    const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial(surface));
+    mesh.matrixAutoUpdate = false;
+    scene.add(mesh);
+    replayModules.push({mesh, parent:trunk, color});
+  }
+  attachments.forEach((part, index) => {
+    if (scaleGuard.length && (part.capsule_m || part.guard_collider)) return;
+    let geometry;
+    if (part.capsule_m) {
+      const [radius, length] = part.capsule_m;
+      geometry = new THREE.CapsuleGeometry(radius, length - 2 * radius, 5, 12);
+      geometry.rotateX(Math.PI / 2);
+    } else if (part.triangles_m?.length) {
+      geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(part.triangles_m, 3));
+      geometry.computeVertexNormals();
+    }
+    if (!geometry) return;
+    const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({color:'#58b6a0'}));
+    mesh.visible = false;
+    scene.add(mesh);
+    replayModules.push({mesh, attachment:index});
+  });
 }
 
 function navigationLabel(frame, navigation) {
@@ -1010,7 +1208,24 @@ function applyReplayPose() {
   const scenarioShove = result.scenario_metrics?.shove_at_s;
   const activeTip = Number.isFinite(scenarioShove) && packet.time_s >= scenarioShove && packet.time_s < scenarioShove + .45;
   const phase = activeFault ? `${fault.jam} wheel locked` : activeTip ? `Disturbance towards the ${fault.tip}` : packet.scenario_phase;
-  const pushOff = triple ? [phase, failure].filter(Boolean).join(' · ')
+  const course = result.skate?.terrain;
+  const skateGetup = triple?.scenario?.kind === 'skate-getup';
+  if (course?.course) {
+    const diagnostic = result.events?.findLast(event =>
+      (event.kind === 'selection' || event.kind === 'physics') && event.time_s <= packet.time_s);
+    const status = diagnostic?.label ?? failure ?? (packet.time_s >= result.elapsed_s ? 'Complete' : phase);
+    const text = `${course.label} · ${status}`;
+    if ($('scene-mode').textContent !== text) $('scene-mode').textContent = text;
+  }
+  if (skateGetup) {
+    const checkpoint = result.events?.findLast(event => event.course_checkpoint && event.time_s <= packet.time_s);
+    const status = failure ?? (packet.time_s >= result.elapsed_s
+      ? (result.skate?.terrain?.finish_x_m ? 'Course complete' : 'Clean skate-away')
+      : checkpoint?.label ?? phase);
+    const text = `${triple.label} · ${status}`;
+    if ($('scene-mode').textContent !== text) $('scene-mode').textContent = text;
+  }
+  const pushOff = triple && !course?.course && !skateGetup ? [phase, failure].filter(Boolean).join(' · ')
     : replay.trial.result.dock && Array.isArray(packet.push_off) ? packet.push_off.join(' · ') : '';
   const contactText = activeShove ? `Side shove ${fault.shove > 0 ? 'left' : 'right'}` : pushOff;
   contact.hidden = !contactText;
@@ -1018,15 +1233,42 @@ function applyReplayPose() {
   const data = sim.data, q = data.qpos;
   const dx = packet.root[0] - q[0], dy = packet.root[1] - q[1];
   if (replay.trial.result.skate) {
-    const distance = packet.root[0] - replay.trial.result.trace[0].root[0];
+    const distance = skateGetup ? packet.skate_forward_m : packet.root[0] - replay.trial.result.trace[0].root[0];
     const label = `${distance.toFixed(2)} m`;
     if ($('skate-distance').textContent !== label) $('skate-distance').textContent = label;
+    const part = result.skate.terrain?.course?.[packet.course_segment];
+    if (skateGetup) {
+      const lean = result.mean_forward_lean_deg;
+      const hinges = course?.tail_hinges ?? 3;
+      const label = packet.scenario_phase === 'Skating away' && Number.isFinite(lean)
+        ? `${lean.toFixed(1)}° mean forward lean`
+        : hinges === 0 ? 'No tail fitted' : `${hinges} passive hinge${hinges === 1 ? '' : 's'}`;
+      if ($('skate-run-label').textContent !== label) $('skate-run-label').textContent = label;
+    } else if (part) {
+      let name = 'Flat';
+      if (part.tile_m) name = 'Dark tiles';
+      if (part.kind === 'carpet') name = part.carpet_name ? `${part.carpet_name} carpet` : 'Carpet';
+      if (part.grade_deg) name = `${Math.abs(part.grade_deg)}° ${part.kind}`;
+      const lean = result.flat_lean_deg?.[packet.course_segment + 1];
+      const terrainLabel = Number.isFinite(lean) ? `${name} · ${lean.toFixed(1)}° mean lean` : name;
+      if ($('skate-run-label').textContent !== terrainLabel) $('skate-run-label').textContent = terrainLabel;
+    }
   }
   q.set(packet.root, 0);
   for (const joint of sim.joints) q[joint.address] = packet.joints_rad[joint.id];
   for (const [index, address] of sim.wheelPositions.entries()) q[address] = packet.wheels_rad[index];
   sim.mj.mj_forward(sim.model, data);
-  for (const {mesh, parent, name, color} of replayModules) {
+  for (const {mesh, parent, name, color, attachment} of replayModules) {
+    if (attachment !== undefined) {
+      const pose = packet.attachment_poses?.[attachment];
+      mesh.visible = Boolean(pose);
+      if (pose) {
+        const [x, y, z, w, qx, qy, qz] = pose;
+        mesh.position.set(x, y, z);
+        mesh.quaternion.set(qx, qy, qz, w);
+      }
+      continue;
+    }
     const a = data.xmat, b = data.xpos, m = parent * 9, p = parent * 3;
     mesh.matrix.set(a[m],a[m+1],a[m+2],b[p], a[m+3],a[m+4],a[m+5],b[p+1],
                     a[m+6],a[m+7],a[m+8],b[p+2], 0,0,0,1);
@@ -1037,7 +1279,10 @@ function applyReplayPose() {
   if (typeof replay.trial.result.dock?.approach_reached !== 'boolean') {
     orbit.target.x += dx; orbit.target.y += dy;
     camera.position.x += dx; camera.position.y += dy;
-    const dz = sprintGroundHeight(replay.trial.result.skate?.terrain, dx, dy);
+    const terrain = result.skate?.terrain;
+    const dz = terrain?.course ? sprintGroundHeight(terrain, packet.root[0], packet.root[1])
+      - sprintGroundHeight(terrain, packet.root[0]-dx, packet.root[1]-dy)
+      : sprintGroundHeight(terrain, dx, dy);
     orbit.target.z += dz; camera.position.z += dz;
   }
 }
@@ -1063,7 +1308,8 @@ async function showReplayTrial(action) {
   }
   if (action !== 'seek' || modelChanged) {
     lastReplayPose = null;
-    updateReplayModules(trial.modules, trial.result.dock);
+    updateReplayModules(trial.modules, trial.result.dock, trial.result.attachments, trial.result.dinosaurGuard,
+      trial.result.guard_finish);
   }
   applyReplayPose();
   if (action === 'case' || modelChanged) resetCamera();
@@ -1379,6 +1625,27 @@ function attachControls() {
     }
   });
   $('triple-compare').addEventListener('click', () => void compareTripleCase());
+  for (const [id, param] of [['obstacle-build', 'build'], ['obstacle-start', 'obstacleTrial']]) {
+    $(id).addEventListener('change', event => {
+      const url = new URL(location.href);
+      url.searchParams.delete('case');
+      url.searchParams.delete('start');
+      url.searchParams.set('all', '1');
+      url.searchParams.set('full', '1');
+      if (event.target.value) url.searchParams.set(param, event.target.value);
+      else url.searchParams.delete(param);
+      history.replaceState(null, '', url);
+      for (const name of ['case', 'start', 'all', 'full', param]) {
+        if (url.searchParams.has(name)) query.set(name, url.searchParams.get(name));
+        else query.delete(name);
+      }
+      void openTripleReplay();
+    });
+  }
+  $('tail-guard-scene').addEventListener('click', () => {
+    const target = tailComparisonScene(tripleRows.find(row => row.key === replay.case));
+    if (target) void replay.chooseCase(target.key);
+  });
   $('roll-forward').addEventListener('click', startSkateRoll);
   $('skate-speed').addEventListener('click', () => void openSkateSpeed());
   $('skate-terrain-speed').addEventListener('click', () => void openSkateSpeed(true));
@@ -1488,7 +1755,12 @@ function frame(time) {
       updateJaw(time / 1000);
     }
     updateSkateScene();
-    updateRobot(); orbit.update(); renderer.render(scene,camera);
+    updateRobot();
+    const courseReplay = mode === 'replay' && replay.trial?.result.skate?.terrain?.obstacles?.length;
+    courseViews.setResult(courseReplay ? replay.trial.result : null);
+    orbit.enabled = !courseReplay || !courseViews.wideMain;
+    orbit.update();
+    courseViews.render(renderer, scene, camera, sim.data.qpos);
     fpsFrames++;
     if (time-fpsStart>600) { fps=fpsFrames*1000/(time-fpsStart); fpsFrames=0; fpsStart=time; }
     if (time-lastHud>200) {
@@ -1517,6 +1789,7 @@ async function start() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   await renderer.init();
   const webgpu = Boolean(renderer.backend.isWebGPUBackend);
+  courseViews = new CourseViews(scene, $('course-inset'), webgpu);
   $('renderer-state').textContent = webgpu ? 'WEBGPU · CLIENT GPU' : 'WEBGL 2 · FALLBACK';
   $('engine-note').textContent = webgpu ? 'WebGPU graphics on this viewing device · Playground physics in browser · Walking policy on UNO Q'
     : `${window.isSecureContext ? 'This browser selected WebGL 2.' : 'Wi-Fi HTTP uses WebGL 2; open localhost over USB for WebGPU.'} The walking policy runs on the UNO Q CPU.`;
@@ -1563,6 +1836,8 @@ async function start() {
     demo.pageHidden();
     if (event.persisted || stopping) return;
     stopping=true; walk.setVisible(false); resize.disconnect(); renderer.setAnimationLoop(null); orbit.dispose();
+    courseViews.dispose();
+    showSprintTerrain(null);
     clearRobot();
     wallGeometry.dispose(); wallMaterial.dispose();
     for (const marker of [searchBeacon, searchWaypoint]) { marker.geometry.dispose(); marker.material.dispose(); }
