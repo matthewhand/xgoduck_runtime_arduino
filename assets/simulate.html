@@ -3,18 +3,40 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="description" content="An XGO Duck workspace for poses, physics, walking policy trials and live telemetry.">
-  <title>Duck Lab · XGO Duck</title>
+  <title>Motion Studio · Duck Lab</title>
   <script>
-    if (!location.search && !location.hash) location.replace('build-test.html');
     if (new URLSearchParams(location.search).get('stock') === '1') document.documentElement.classList.add('stock-view');
   </script>
   <link rel="stylesheet" href="sim/sim.css?v=25">
+  <link rel="stylesheet" href="sim/motion-studio.css?v=1">
   <script type="importmap">{"imports":{"three":"./sim/vendor/three/three.webgpu.js"}}</script>
 </head>
 <body>
 <main>
   <div class="sim-workspace">
-    <header class="topbar"><a class="wordmark" href="/">XGO<span>DUCK</span></a><nav aria-label="Main"><a href="build-test.html">Build &amp; Test</a><a href="simulate.html?lab=1" class="lab-extra" aria-current="page">Simulation workspace</a><a href="simulate.html?stock=1" class="stock-only">Stock replay</a><a href="simulate.html?stock=1&amp;run=1" class="stock-only">Run on UNO Q</a></nav></header>
+    <header class="topbar">
+      <a class="studio-brand" href="simulate.html" aria-label="Motion Studio home">Motion Studio</a>
+      <nav aria-label="Main">
+        <a href="build-test.html">Build &amp; Test</a>
+        <a class="studio-link" href="triple-m.html">Triple M</a>
+        <a class="studio-link" href="build-test.html#physical-title">Compare</a>
+        <a class="studio-link" href="camera-replay.html">Camera</a>
+        <a class="stock-only" href="simulate.html?stock=1">Stock replay</a>
+        <a class="stock-only" href="simulate.html?stock=1&amp;run=1">Run on UNO Q</a>
+        <details class="studio-menu">
+          <summary>More</summary>
+          <div>
+            <a href="simulate.html?stock=1">Stock replay</a>
+            <a href="triple-m.html">Triple M batches</a>
+            <a href="build-test.html#physical-title">Compare trials</a>
+            <a href="camera-replay.html">Camera replay</a>
+            <a href="bench.html">Bench diagnostics</a>
+            <a href="experimental.html">Experimental</a>
+            <a href="/">Robot control</a>
+          </div>
+        </details>
+      </nav>
+    </header>
     <div class="lab-layout" id="sim-layout">
       <section class="stage-panel" aria-label="3D Duck workspace">
         <div id="viewport" tabindex="0" aria-label="3D Duck. Drag to orbit. Pinch or scroll to zoom.">
@@ -39,6 +61,11 @@
             <button type="button" id="tail-guard-scene" hidden>Skate guards</button>
           </div>
         </div>
+        <div class="transport" id="transport" hidden>
+          <input aria-label="Replay timeline" id="qualification-seek" type="range" min="0" max="0" step="any" value="0">
+          <output aria-live="off" id="qualification-time" for="qualification-seek">0.00 s</output>
+          <select aria-label="Playback speed" id="qualification-speed"><option value="0.25">¼</option><option value="0.5">½</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+        </div>
       </section>
       <details class="sim-controls" id="sim-controls">
         <summary>Simulation controls</summary>
@@ -55,7 +82,7 @@
             <div class="button-row skate-tools" id="skate-tools" role="group" aria-label="Roller skate controls" hidden>
               <button id="skate-terrain-speed" class="primary">Terrain speed trials</button><button id="skate-speed">Flat speed trials</button><button id="roll-forward">Passive roll</button><button id="explode-wheels" aria-pressed="false">Explode wheels</button>
             </div>
-            <div class="stage-toolbar" id="sim-toolbar"><div><button id="play" class="primary" disabled>Pause</button><button id="reset" disabled>Reset pose</button><button id="camera" disabled>Reset view</button></div><label id="physics-controller-label" hidden>Controller <select id="physics-controller"><option value="walk">Walking policy</option><option value="physics">Playground</option></select></label><label><input type="checkbox" id="collisions"> Collision hulls</label><label><input type="checkbox" id="axes"> Joint axes</label></div>
+            <div class="stage-toolbar" id="sim-toolbar"><div id="stage-actions"><button id="play" class="primary" disabled>Pause</button><button id="reset" disabled>Reset pose</button><button id="camera" disabled>Reset view</button></div><label id="physics-controller-label" hidden>Controller <select id="physics-controller"><option value="walk">Walking policy</option><option value="physics">Playground</option></select></label><label><input type="checkbox" id="collisions"> Collision hulls</label><label><input type="checkbox" id="axes"> Joint axes</label></div>
             <div class="hardware-toolbar" id="hardware-toolbar" role="group" aria-label="Inspect the backpack" hidden>
               <button type="button" data-hardware-camera="rear">Rear view</button>
               <button type="button" data-hardware-camera="matrix">Matrix close-up</button>
@@ -150,11 +177,7 @@
               <label id="qualification-incident-field" class="qualification-alternate" hidden><input id="qualification-incident" type="checkbox"> Loop incident</label>
               </div>
               <div class="button-row qualification-switch"><button type="button" id="qualification-stock">Show variant</button></div>
-              <label class="range-label" for="qualification-seek">Timeline <output id="qualification-time" for="qualification-seek">0.00 s</output></label>
-              <input id="qualification-seek" type="range" min="0" max="0" step="any" value="0">
               <div class="button-row" id="qualification-events"></div>
-              <label class="range-label" for="qualification-speed">Playback speed</label>
-              <select id="qualification-speed"><option value="0.25">¼ speed</option><option value="0.5">½ speed</option><option value="1" selected>Real time</option><option value="2">2× speed</option></select>
               <dl class="walk-metrics qualification-position">
                 <div><dt>Phase</dt><dd id="qualification-phase">—</dd></div>
                 <div><dt>Footfalls</dt><dd id="qualification-footfalls">—</dd></div>
@@ -260,5 +283,5 @@
   <p id="error" class="error" role="alert" hidden></p>
 </main>
 <script>window.addEventListener('error',function(e){const box=document.getElementById('error');box.hidden=false;box.textContent='Duck Lab: '+(e.message||'Could not load the simulator. Reload the page.');});window.addEventListener('unhandledrejection',function(e){const box=document.getElementById('error');box.hidden=false;box.textContent='Duck Lab: '+(e.reason?.message||String(e.reason));});</script>
-<script type="module" src="sim/sim-ui.mjs?v=94"></script>
+<script type="module" src="sim/sim-ui.mjs?v=95"></script>
 </body></html>

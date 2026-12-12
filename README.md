@@ -8,7 +8,7 @@ Based on [Microduck](https://github.com/pollen-robotics/microduck) by [Pollen Ro
 
 1. Open the project in **Arduino App Lab** and click **Run**. For a new board, complete the first-time setup below.
 2. Open the web interface shown by App Lab, or visit `http://<board-ip>:9527`.
-3. Select **Duck Lab** to open **Build & Test** at `/simulate.html`. Its stock replay works before the Duck is assembled. On the board, use **Bench diagnostics** for servo IDs, IMU samples and a downloadable snapshot.
+3. Select **Duck Lab** to open **Motion Studio** at `/simulate.html`. The seven recorded motions loop offline. Choose **Build & Test** for printing, setup and the stock recovery replays. On the board, use **Bench diagnostics** for servo IDs, IMU samples and a downloadable snapshot.
 4. The app starts in **Inference only**, with the motors unloaded. After assembly, check for **15/15** assigned servos and an online IMU. Complete servo setup and calibration before enabling motion.
 
 For a trusted development network, the optional [Wi-Fi reboot page](docs/browser-simulation.md#optional-wi-fi-reboot-page)

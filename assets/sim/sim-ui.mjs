@@ -20,6 +20,17 @@ const stockView = query.get('stock') === '1';
 const viewport = $('viewport');
 const layout = $('sim-layout');
 const controls = $('sim-controls');
+const studioMenu = document.querySelector('.studio-menu');
+document.addEventListener('click', event => {
+  if (!studioMenu.contains(event.target)) studioMenu.open = false;
+});
+studioMenu.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    studioMenu.open = false;
+    studioMenu.querySelector('summary').focus();
+  }
+});
+
 const fullscreenButton = $('sim-fullscreen');
 const compactLayout = matchMedia('(max-width: 600px), (max-width: 960px) and (max-height: 500px)');
 const updateControlsLayout = () => {
@@ -424,7 +435,7 @@ function showSprintTerrain(config) {
   floorGroup.rotation.set(radians(config?.cross_deg ?? 0), -radians(config?.grade_deg ?? 0), 0);
   floorGroup.position.z = -(config?.grout_depth_m ?? 0);
   skateTrack.rotation.copy(floorGroup.rotation);
-  ground.material.color.set(config?.axle_damping ? '#4b405b' : '#15252c');
+  ground.material.color.set(config?.axle_damping ? '#4b405b' : '#1d2330');
   grid.visible = !config?.axle_damping && !config?.course;
 }
 
@@ -592,6 +603,11 @@ function updateModeText() {
   $('live-card').hidden = mode !== 'live';
   $('live-source').disabled = demoMode;
   $('walk-card').hidden = $('walk-hud').hidden = !rollout; $('pose-card').hidden = rollout || demoMode || replaying || inspecting || skates;
+  // Keep the same keyboard and playback handlers when the drawer is closed.
+  const showTimeline = replaying && Boolean(replay.frame) && !demoMode;
+  const actions = showTimeline ? $('transport') : $('stage-actions');
+  if ($('play').parentElement !== actions) actions.prepend($('play'));
+  $('transport').hidden = !showTimeline;
   $('play').hidden = $('reset').hidden = rollout || demoMode;
   $('collisions').parentElement.hidden = rollout;
   $('export').disabled = rollout;
@@ -1781,7 +1797,7 @@ function frame(time) {
 }
 
 async function start() {
-  scene = new THREE.Scene(); scene.background = new THREE.Color('#0c1720');
+  scene = new THREE.Scene(); scene.background = new THREE.Color('#10131a');
   const verticalFov = 36;
   camera = new THREE.PerspectiveCamera(verticalFov,1,0.005,12); camera.up.set(0,0,1);
   renderer = new THREE.WebGPURenderer({antialias:true, alpha:false});
@@ -1803,9 +1819,9 @@ async function start() {
   const light = new THREE.DirectionalLight('#fff3db',3.2); light.position.set(-0.3,-0.4,0.8); scene.add(light);
   const fill = new THREE.DirectionalLight('#8edac8',1.8); fill.position.set(0.5,0.25,0.4); scene.add(fill);
   floorGroup = new THREE.Group();
-  ground = new THREE.Mesh(new THREE.PlaneGeometry(16,16),new THREE.MeshStandardMaterial({color:'#15252c',roughness:0.95}));
+  ground = new THREE.Mesh(new THREE.PlaneGeometry(16,16),new THREE.MeshStandardMaterial({color:'#1d2330',roughness:0.95}));
   ground.position.z=-0.0005;
-  grid = new THREE.GridHelper(14,280,'#47606b','#243b46'); grid.rotation.x=Math.PI/2; grid.position.z=0.0001;
+  grid = new THREE.GridHelper(14,280,'#515967','#303948'); grid.rotation.x=Math.PI/2; grid.position.z=0.0001;
   floorGroup.add(ground, grid); scene.add(floorGroup);
   const axes = new THREE.AxesHelper(0.05); axes.position.set(-0.16,-0.13,0.001); scene.add(axes);
   searchWorld = new THREE.Group();
@@ -1820,13 +1836,14 @@ async function start() {
     const width = viewport.clientWidth, height = viewport.clientHeight;
     if (!width || !height) return;
     camera.aspect = width / height;
-    const aspectScale = Math.max(1, .55 / camera.aspect);
+    // Leave room for extended feet during a roll on portrait screens.
+    const aspectScale = Math.max(1, .78 / camera.aspect);
     camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(verticalFov / 2)) * aspectScale));
     camera.updateProjectionMatrix();
     renderer.setSize(width, height, false);
   }); resize.observe(viewport);
   sim = stockSim = await DuckSimulation.create();
-  replay = new QualificationReplay($('qualification-card'), sim.joints.map(joint => joint.id), showReplayTrial);
+  replay = new QualificationReplay(layout, sim.joints.map(joint => joint.id), showReplayTrial);
   buildRobot(); buildJointControls(); attachControls(); updateModeText(); updateRobot();
   await renderer.compileAsync(scene,camera);
   $('loading').hidden=true;
@@ -1883,6 +1900,7 @@ async function start() {
   else if (query.get('skates') === '1') selectWorkspace('skates');
   else if (query.get('replay') === '1') selectWorkspace('replay');
   else if (query.get('demo') === '1') selectWorkspace('demo');
+  else if (!location.search && !location.hash) await openMotionLibrary();
 }
 
 if (!stockView) mountMatrixControls(() => !stopping);

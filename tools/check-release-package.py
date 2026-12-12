@@ -27,6 +27,10 @@ def check(base):
         release = deploy.package(bundle, 'HEAD', base)
         with ZipFile(bundle) as archive:
             lab = 'files/assets/experiments/'
+            studio = archive.read(lab + 'simulate.html').decode()
+            assert 'sim/motion-studio.css' in studio and archive.read(lab + 'sim/motion-studio.css')
+            assert 'href="build-test.html"' in studio
+            assert archive.read(lab + 'sim/motion-recording.json')
             gallery = archive.read(lab + 'attachments.html').decode()
             for asset in re.findall(r'"(duckling-[\w.-]+)"', gallery):
                 assert archive.read(lab + 'sim/' + asset), asset

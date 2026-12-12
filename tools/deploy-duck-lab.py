@@ -18,7 +18,7 @@ ROOT_ASSETS = ('index.html', 'calibrate.html', 'calibrate.js', 'servo.html', 'se
                'sim/physical-trial.mjs', 'sim/trial-report.mjs')
 LAB_ASSETS = (
     'bench.html', 'sim/bench-data.mjs', 'sim/bench-ui.mjs', 'sim/bench.css',
-    'sim/sim.css', 'sim/lab-entry.css', 'sim/matrix-ui.mjs', 'sim/build-test.mjs', 'sim/trial-report.mjs',
+    'sim/sim.css', 'sim/motion-studio.css', 'sim/lab-entry.css', 'sim/matrix-ui.mjs', 'sim/build-test.mjs', 'sim/trial-report.mjs',
     'sim/demo-ui.mjs', 'sim/qualification-replay.mjs', 'sim/skate-speed-recording.json', 'sim/skate-terrain-recording.json',
     'sim/motion-recording.json',
     'triple-m.html', 'sim/triple-m.css', 'sim/triple-m-ui.mjs', 'sim/triple-m-replay.mjs', 'sim/triple-m-report.json',

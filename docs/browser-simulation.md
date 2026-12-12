@@ -1,7 +1,12 @@
 # Duck Lab: browser simulation and live view
 
 Open **Duck Lab** from the runtime's navigation, or visit
-`http://<board-ip>:9527/simulate.html`. It opens **Build & Test**, with the
+`http://<board-ip>:9527/simulate.html`. It opens **Motion Studio** and cycles through seven recorded motions.
+Use the timeline below the Duck to pause, scrub or change speed. On phones,
+expand **Simulation controls** to switch modes. Open **More** for batches,
+trial comparison and camera replay. Use `?lab=1` to start in Pose.
+
+Choose **Build & Test** for the
 stock V5 print set, board tools, and the recorded stock walk and four get-ups.
 The stock replays run without a connected board. **Run live simulation** opens
 the interactive walking simulation on the UNO Q.
