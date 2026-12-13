@@ -1,0 +1,51 @@
+{
+  "v5-receiver-rail-fit-u1": {
+    "project_digest": "8f54019e146ab79fe765f078704712e19daf71865aa919f601c912e811b448f2",
+    "tool_ids": [
+      0
+    ],
+    "grams": 27.9,
+    "estimated_time": "1h 8m 54s",
+    "support_moves": {
+      "left_lower": 0,
+      "left_upper": 0,
+      "left_detent": 0,
+      "right_lower": 0,
+      "right_upper": 0,
+      "right_detent": 0
+    }
+  },
+  "v5-torso-only-u1": {
+    "project_digest": "3b3dbfb91105595d7bbb5220d141026d953745c51a0c170b348c1a2a06e8438f",
+    "tool_ids": [
+      0
+    ],
+    "grams": 34.28,
+    "estimated_time": "1h 23m 7s"
+  },
+  "v5-torso-backpack-fit-u1": {
+    "project_digest": "cf1a8b95e74782f0debbebd97adf2b086cc86989b359a41015e4b3dab20a47e7",
+    "tool_ids": [
+      0
+    ],
+    "grams": 43.6,
+    "estimated_time": "1h 43m 36s"
+  },
+  "duckling-u1-head-only": {
+    "project_digest": "e75a0213513b4a6f624e0eda56002d674d8b8345de33d8f487f2095b5fb5dafd",
+    "tool_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "grams": 41.17,
+    "estimated_time": "2h 8m 11s",
+    "support_moves": {
+      "case": 0,
+      "cap_a": 0,
+      "cap_b": 0,
+      "usb_side": 581
+    }
+  }
+}

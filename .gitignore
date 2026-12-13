@@ -9,6 +9,7 @@ __pycache__/
 *.elf
 *.bin
 !assets/sim/dino-head.bin
+!assets/sim/v5-parts.bin
 *.hex
 *.map
 *.lst
@@ -27,6 +28,7 @@ venv/
 *.orig
 *.rej
 *.zip
+!assets/sim/v5-mod-pack.zip
 *.rar
 .DS_Store
 Thumbs.db

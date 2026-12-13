@@ -1,0 +1,716 @@
+{
+  "meshes": [
+    {
+      "group": "skates",
+      "color": "bill",
+      "offset": 0,
+      "count": 1286,
+      "indices": 8136,
+      "skin": "left_ankle",
+      "hinge": ""
+    },
+    {
+      "group": "skates",
+      "color": "dark",
+      "offset": 23988,
+      "count": 564,
+      "indices": 3384,
+      "skin": "left_front_tire",
+      "hinge": ""
+    },
+    {
+      "group": "skates",
+      "color": "dark",
+      "offset": 34140,
+      "count": 556,
+      "indices": 3336,
+      "skin": "left_rear_tire",
+      "hinge": ""
+    },
+    {
+      "group": "skates",
+      "color": "bill",
+      "offset": 44148,
+      "count": 1283,
+      "indices": 8118,
+      "skin": "right_ankle",
+      "hinge": ""
+    },
+    {
+      "group": "skates",
+      "color": "dark",
+      "offset": 68082,
+      "count": 564,
+      "indices": 3384,
+      "skin": "right_front_tire",
+      "hinge": ""
+    },
+    {
+      "group": "skates",
+      "color": "dark",
+      "offset": 78234,
+      "count": 556,
+      "indices": 3336,
+      "skin": "right_rear_tire",
+      "hinge": ""
+    },
+    {
+      "group": "body",
+      "color": "shell",
+      "offset": 88242,
+      "count": 7700,
+      "indices": 46740,
+      "skin": "trunk_base",
+      "hinge": ""
+    },
+    {
+      "group": "body",
+      "color": "joint",
+      "offset": 227922,
+      "count": 2191,
+      "indices": 13350,
+      "skin": "left_hip_yaw",
+      "hinge": ""
+    },
+    {
+      "group": "body",
+      "color": "joint",
+      "offset": 267768,
+      "count": 1304,
+      "indices": 7884,
+      "skin": "left_hip_roll",
+      "hinge": ""
+    },
+    {
+      "group": "body",
+      "color": "shell",
+      "offset": 291360,
+      "count": 2846,
+      "indices": 17244,
+      "skin": "left_hip_pitch",
+      "hinge": ""
+    },
+    {
+      "group": "body",
+      "color": "joint",
+      "offset": 342924,
+      "count": 2149,
+      "indices": 12924,
+      "skin": "left_knee",
+      "hinge": ""
+    },
+    {
+      "group": "feet",
+      "color": "bill",
+      "offset": 381666,
+      "count": 785,
+      "indices": 4770,
+      "skin": "left_ankle",
+      "hinge": ""
+    },
+    {
+      "group": "body",
+      "color": "joint",
+      "offset": 395916,
+      "count": 1748,
+      "indices": 10656,
+      "skin": "neck_pitch",
+      "hinge": ""
+    },
+    {
+      "group": "body",
+      "color": "joint",
+      "offset": 427716,
+      "count": 776,
+      "indices": 4848,
+      "skin": "head_pitch",
+      "hinge": ""
+    },
+    {
+      "group": "body",
+      "color": "joint",
+      "offset": 442068,
+      "count": 2753,
+      "indices": 16692,
+      "skin": "head_yaw",
+      "hinge": ""
+    },
+    {
+      "group": "body",
+      "color": "joint",
+      "offset": 491970,
+      "count": 2192,
+      "indices": 13350,
+      "skin": "right_hip_yaw",
+      "hinge": ""
+    },
+    {
+      "group": "body",
+      "color": "joint",
+      "offset": 531822,
+      "count": 1304,
+      "indices": 7884,
+      "skin": "right_hip_roll",
+      "hinge": ""
+    },
+    {
+      "group": "body",
+      "color": "shell",
+      "offset": 555414,
+      "count": 2844,
+      "indices": 17232,
+      "skin": "right_hip_pitch",
+      "hinge": ""
+    },
+    {
+      "group": "body",
+      "color": "joint",
+      "offset": 606942,
+      "count": 2135,
+      "indices": 12924,
+      "skin": "right_knee",
+      "hinge": ""
+    },
+    {
+      "group": "feet",
+      "color": "bill",
+      "offset": 645600,
+      "count": 792,
+      "indices": 4812,
+      "skin": "right_ankle",
+      "hinge": ""
+    },
+    {
+      "group": "arms",
+      "color": "green",
+      "offset": 659976,
+      "count": 1093,
+      "indices": 6546,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "arms",
+      "color": "green",
+      "offset": 679626,
+      "count": 650,
+      "indices": 3876,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "arms",
+      "color": "green",
+      "offset": 691278,
+      "count": 1198,
+      "indices": 7164,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "body",
+      "color": "shell",
+      "offset": 712794,
+      "count": 2743,
+      "indices": 16434,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "body",
+      "color": "dark",
+      "offset": 762120,
+      "count": 4404,
+      "indices": 26544,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "body",
+      "color": "bill",
+      "offset": 841632,
+      "count": 2759,
+      "indices": 16554,
+      "skin": "head_roll",
+      "hinge": ""
+    },
+    {
+      "group": "body",
+      "color": "dark",
+      "offset": 891294,
+      "count": 209,
+      "indices": 1242,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "teeth",
+      "color": "ivory",
+      "offset": 895032,
+      "count": 912,
+      "indices": 5376,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "mask",
+      "color": "gold",
+      "offset": 911256,
+      "count": 1481,
+      "indices": 8826,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "tusks",
+      "color": "ivory",
+      "offset": 937794,
+      "count": 1145,
+      "indices": 6858,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "body",
+      "color": "bill",
+      "offset": 958380,
+      "count": 1110,
+      "indices": 6708,
+      "skin": "",
+      "hinge": "jaw"
+    },
+    {
+      "group": "body",
+      "color": "dark",
+      "offset": 978456,
+      "count": 295,
+      "indices": 1758,
+      "skin": "",
+      "hinge": "jaw"
+    },
+    {
+      "group": "teeth",
+      "color": "ivory",
+      "offset": 983742,
+      "count": 888,
+      "indices": 5232,
+      "skin": "",
+      "hinge": "jaw"
+    },
+    {
+      "group": "beard",
+      "color": "green",
+      "offset": 999534,
+      "count": 186,
+      "indices": 1080,
+      "skin": "",
+      "hinge": "jaw"
+    },
+    {
+      "group": "stock",
+      "color": "joint",
+      "offset": 1002810,
+      "count": 2100,
+      "indices": 12672,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "receiver",
+      "color": "joint",
+      "offset": 1040754,
+      "count": 2210,
+      "indices": 13332,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "rails",
+      "color": "gold",
+      "offset": 1080678,
+      "count": 230,
+      "indices": 1356,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "plain",
+      "color": "green",
+      "offset": 1084770,
+      "count": 306,
+      "indices": 1932,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "guard",
+      "color": "green",
+      "offset": 1090470,
+      "count": 1222,
+      "indices": 7428,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "contact",
+      "color": "green",
+      "offset": 1112658,
+      "count": 394,
+      "indices": 2508,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "tail-base",
+      "color": "green",
+      "offset": 1120038,
+      "count": 470,
+      "indices": 2940,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "scales",
+      "color": "scale",
+      "offset": 1128738,
+      "count": 1412,
+      "indices": 8424,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "runners",
+      "color": "scale",
+      "offset": 1154058,
+      "count": 1219,
+      "indices": 7290,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "yoke",
+      "color": "dark",
+      "offset": 1175952,
+      "count": 277,
+      "indices": 1698,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "short-tail",
+      "color": "dark",
+      "offset": 1181010,
+      "count": 93,
+      "indices": 546,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "short-tail",
+      "color": "dark",
+      "offset": 1182660,
+      "count": 92,
+      "indices": 552,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "short-tail",
+      "color": "gold",
+      "offset": 1184316,
+      "count": 670,
+      "indices": 4044,
+      "skin": "",
+      "hinge": "short1"
+    },
+    {
+      "group": "short-tail",
+      "color": "dark",
+      "offset": 1196424,
+      "count": 88,
+      "indices": 516,
+      "skin": "",
+      "hinge": "short1"
+    },
+    {
+      "group": "short-tail",
+      "color": "dark",
+      "offset": 1197984,
+      "count": 88,
+      "indices": 528,
+      "skin": "",
+      "hinge": "short1"
+    },
+    {
+      "group": "long-tip",
+      "color": "gold",
+      "offset": 1199568,
+      "count": 326,
+      "indices": 1956,
+      "skin": "",
+      "hinge": "short2"
+    },
+    {
+      "group": "short-tip",
+      "color": "gold",
+      "offset": 1205436,
+      "count": 331,
+      "indices": 1986,
+      "skin": "",
+      "hinge": "short2"
+    },
+    {
+      "group": "curve",
+      "color": "dark",
+      "offset": 1211394,
+      "count": 495,
+      "indices": 3006,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "curve",
+      "color": "dark",
+      "offset": 1220376,
+      "count": 190,
+      "indices": 1128,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "curve",
+      "color": "gold",
+      "offset": 1223772,
+      "count": 631,
+      "indices": 3810,
+      "skin": "",
+      "hinge": "curve1"
+    },
+    {
+      "group": "curve",
+      "color": "dark",
+      "offset": 1235178,
+      "count": 184,
+      "indices": 1092,
+      "skin": "",
+      "hinge": "curve1"
+    },
+    {
+      "group": "curve",
+      "color": "gold",
+      "offset": 1238466,
+      "count": 624,
+      "indices": 3768,
+      "skin": "",
+      "hinge": "curve2"
+    },
+    {
+      "group": "curve",
+      "color": "dark",
+      "offset": 1249746,
+      "count": 184,
+      "indices": 1092,
+      "skin": "",
+      "hinge": "curve2"
+    },
+    {
+      "group": "curve",
+      "color": "gold",
+      "offset": 1253034,
+      "count": 329,
+      "indices": 1974,
+      "skin": "",
+      "hinge": "curve3"
+    },
+    {
+      "group": "deck",
+      "color": "dark",
+      "offset": 1258956,
+      "count": 270,
+      "indices": 1644,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "stack",
+      "color": "dark",
+      "offset": 1263864,
+      "count": 262,
+      "indices": 1596,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "stack",
+      "color": "bill",
+      "offset": 1268628,
+      "count": 131,
+      "indices": 798,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "second",
+      "color": "green",
+      "offset": 1271010,
+      "count": 131,
+      "indices": 798,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "second",
+      "color": "gold",
+      "offset": 1273392,
+      "count": 86,
+      "indices": 504,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "lock",
+      "color": "gold",
+      "offset": 1274916,
+      "count": 86,
+      "indices": 504,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "m3",
+      "color": "steel",
+      "offset": 1276440,
+      "count": 272,
+      "indices": 1608,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "bolts",
+      "color": "steel",
+      "offset": 1281288,
+      "count": 272,
+      "indices": 1584,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "camera",
+      "color": "green",
+      "offset": 1286088,
+      "count": 272,
+      "indices": 1644,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "camera",
+      "color": "shell",
+      "offset": 1291008,
+      "count": 958,
+      "indices": 5748,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "camera",
+      "color": "bill",
+      "offset": 1308252,
+      "count": 581,
+      "indices": 3474,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "camera",
+      "color": "dark",
+      "offset": 1318686,
+      "count": 114,
+      "indices": 684,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "camera",
+      "color": "shell",
+      "offset": 1320738,
+      "count": 148,
+      "indices": 876,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "camera",
+      "color": "dark",
+      "offset": 1323378,
+      "count": 224,
+      "indices": 1332,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "camera",
+      "color": "lens",
+      "offset": 1327386,
+      "count": 96,
+      "indices": 564,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "camera",
+      "color": "dark",
+      "offset": 1329090,
+      "count": 192,
+      "indices": 1140,
+      "skin": "",
+      "hinge": ""
+    },
+    {
+      "group": "camera",
+      "color": "dark",
+      "offset": 1332522,
+      "count": 64,
+      "indices": 384,
+      "skin": "",
+      "hinge": ""
+    }
+  ],
+  "pivots": {
+    "jaw": [
+      0.006011488673782664,
+      135.30508940633817,
+      98.33046578980284
+    ],
+    "short": [
+      [
+        0.0,
+        25.0,
+        -14.0
+      ],
+      [
+        0.0,
+        29.0,
+        -54.0
+      ]
+    ],
+    "curve": [
+      [
+        0.0,
+        -1.7836561171023355,
+        -27.646954422170776
+      ],
+      [
+        0.0,
+        -30.642933796975804,
+        -67.87960199565686
+      ],
+      [
+        0.0,
+        -42.678730743820836,
+        -112.66879246092716
+      ]
+    ]
+  },
+  "bytes": 1333674
+}

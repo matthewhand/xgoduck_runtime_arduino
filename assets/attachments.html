@@ -20,7 +20,7 @@
   </style>
 </head>
 <body><main class="gallery">
-  <header><h1>Attachment studies</h1><nav aria-label="Duck Lab"><a href="simulate.html?mods=1">Duck Lab Mods</a><a href="tail-sizing.html">Recovery replay</a></nav></header>
+  <header><h1>Attachment studies</h1><nav aria-label="Duck Lab"><a id="print-kit" href="mod-pack.html">Mod Pack</a><a id="mod-view" href="simulate.html?mods=1">Duck Lab Mods</a><a href="tail-sizing.html">Recovery replay</a></nav></header>
   <div class="choices" id="choices" role="group" aria-label="Active attachment studies"></div>
   <details id="experimental">
     <summary>Experimental</summary>
@@ -28,6 +28,7 @@
   </details>
   <label id="replay-controls" hidden>Replay <select id="replay"></select></label>
   <figure><img id="drawing" alt=""><figcaption id="notes" role="status"></figcaption></figure>
+  <p id="revision" class="muted"></p>
   <div class="links" id="links"></div>
 </main>
 <script type="module">
@@ -335,10 +336,33 @@
     drawing.alt = pick?.alt || (pick && pick.image !== study.image ? study.label + ' · ' + pick.label : study.alt);
     document.getElementById('notes').textContent = pick?.note || study.note;
     for (const [id, button] of buttons) button.setAttribute('aria-pressed', String(id === study.id));
-    links.replaceChildren(...(study.links || []).map(([label, file]) => {
+    const preset = {duckling:'back=camera', 'grove-shoulder':'back=camera', stack:'back=stack',
+      'teeth-guard':'back=guard&mouth=teeth', coprint:'back=stock&mouth=teeth', teeth:'back=stock&mouth=teeth',
+      face:'back=stock&mask=1&beard=1', claws:'back=curve&arms=1', rear:'back=rails', off:'back=stock'};
+    const selected = new URLSearchParams(url.searchParams.has('back') ? url.search : preset[study.id] || 'back=guard');
+    selected.delete('view');
+    selected.delete('replay');
+    document.getElementById('print-kit').href = 'mod-pack.html?' + selected;
+    const mods = new URLSearchParams({mods:1, kit:String(selected), pack:Number(selected.get('back') === 'contact'),
+      tail:Number(['curve','tail'].includes(selected.get('back'))), skates:selected.get('skates') || 0,
+      teeth:Number(selected.get('mouth') === 'teeth'), tusks:Number(selected.get('mouth') === 'tusks'),
+      skin:selected.get('skin') || 'plain'});
+    document.getElementById('mod-view').href = 'simulate.html?' + mods;
+    const caution = study.id === 'duckling' ? ' Centre the head for fitting. Remove Duckling before neck movement or recovery.' :
+      study.id === 'face' ? ' Remove the beard before motion. It can touch the neck.' : '';
+    const earlier = ['guard','rear','off','teeth','teeth-guard','coprint','face','screw-mask-beard'].includes(study.id);
+    document.getElementById('revision').textContent = (earlier ?
+      'These are study files for the earlier V5. Use Mod Pack for the current receiver, widened mask, keyed jaws and 5.92 mm guard.' : '') + caution;
+    const downloads = [...(study.links || [])];
+    if (study.id === 'duckling') downloads.unshift(['Pocket up · reuse cap · U1', 'duckling-u1-head-only-242.3mf']);
+    links.replaceChildren(...downloads.map(([label, file]) => {
       const link = document.createElement('a');
       link.textContent = label;
       link.href = 'sim/' + file;
+      if (/\.(zip|3mf)$/.test(file)) {
+        link.download = file;
+        if (earlier) link.textContent = 'Study · ' + label;
+      }
       return link;
     }));
     if (updateAddress) {

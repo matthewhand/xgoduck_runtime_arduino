@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b141a">
+  <title>V5 Mod Pack · Duck Lab</title>
+  <link rel="stylesheet" href="sim/mod-pack.css">
+  <script type="importmap">{"imports":{"three":"./sim/vendor/three/three.webgpu.js"}}</script>
+</head>
+<body>
+<header>
+  <a class="brand" href="simulate.html"><span aria-hidden="true">◈</span> Duck Lab</a>
+  <nav aria-label="Duck Lab"><a href="simulate.html">Motion Studio</a><a href="build-test.html">Build &amp; Test</a><a href="mod-pack.html" aria-current="page">Mod Pack</a></nav>
+</header>
+<main>
+  <div class="presets" role="group" aria-label="Build presets" id="presets"></div>
+  <div class="workspace">
+    <section class="visual" aria-label="Build preview">
+      <div id="viewport" tabindex="0" aria-label="3D part preview. Drag to orbit or pinch to zoom. Choose a view below."></div>
+      <div class="caption"><div><small>V5 &nbsp;/&nbsp; V1.1</small><h1 id="title">Mod Pack</h1></div><small id="renderer">Loading 3D</small></div>
+      <p id="loading" role="status">Preparing the parts…</p>
+      <div class="views" role="group" aria-label="Camera and animation">
+        <button id="orbit" type="button">Pause</button>
+        <button data-view="front">Face</button><button data-view="rear">Back</button>
+        <button data-view="side">Side</button><button id="lift" aria-pressed="false">Lift</button><button data-view="all">Fit all</button>
+      </div>
+    </section>
+    <section class="choices" aria-label="Choose parts">
+      <div class="section"><h2>Configure</h2><button class="subtle" type="button" id="reset">Reset</button></div>
+      <form id="config">
+        <label>Back<select name="back" id="back"></select></label>
+        <label hidden id="cover">Tail cover<select name="cover"><option value="scales">Low scales</option><option value="runners">Open runners</option><option value="bare">Plain tail cover</option></select></label>
+        <label hidden id="tip">Tip reach<select name="tip"><option value="96">96 mm</option><option value="81">81 mm</option></select></label>
+        <label>Mouth<select name="mouth"><option value="plain">Stock mouth</option><option value="teeth">Side teeth · multi-filament</option><option value="tusks">Removable tusks</option></select></label>
+        <label>Inlay<select name="skin"><option value="plain">Plain</option><option value="feather">Feather</option><option value="orbit">Orbit</option><option value="chevron">Chevron</option></select></label>
+        <div class="toggle-grid">
+          <label><input name="mask" type="checkbox">Magnetic mask</label>
+          <label><input name="beard" type="checkbox">Magnetic beard</label>
+          <label><input name="arms" type="checkbox">Claw necklace</label>
+          <label><input name="skates" type="checkbox">Skates</label>
+          <label hidden id="second"><input name="second" type="checkbox">Second tier</label>
+        </div>
+      </form>
+      <p id="constraint" hidden>The tusk cuff needs a clear face. Choose another mouth to add a mask.</p>
+      <p id="policy" role="status"></p>
+      <a class="next" href="#print"><span>Review print plan</span><span id="total"></span></a>
+      <div class="links"><a id="study" href="attachments.html">Assembly &amp; studies</a><a id="lab" href="simulate.html?mods=1">3D studies</a></div>
+    </section>
+  </div>
+  <p class="fine">Illustrative pose on the simulation body. The print files carry the exact inlays and keyed parts. No hardware commands.</p>
+  <section id="print" aria-labelledby="plan-title">
+    <div class="section"><h2 id="plan-title">Print plan</h2><button id="save" class="subtle">Save checklist ↓</button></div>
+    <div class="summary">
+      <div><h3>Stock beds</h3>
+        <p>Start with bed 4 in 90A TPU. Check the rail fit before the torso if using a modular back.</p>
+        <table><thead><tr><th>Bed</th><th>Keep</th><th>Decision</th></tr></thead><tbody id="beds"></tbody></table>
+      </div>
+      <div><h3>Mod files</h3><ul id="notes"></ul>
+        <details id="parts"><summary id="part-summary">View parts</summary><ul id="files"></ul></details>
+        <div class="export">
+          <h3>Download this build</h3>
+          <p>Include just the stock pieces above by choosing the <a id="vendor">original V5 project</a>. It stays on this device. Filtered beds contain geometry only. Select U1 and assign filaments in Orca.</p>
+          <label for="stock">Optional stock 3MF</label>
+          <input type="file" id="stock" accept=".3mf">
+          <p id="stock-status" role="status"></p>
+          <button class="next" id="download" disabled>Download selected mods</button>
+          <p id="result" role="status"></p>
+          <a href="sim/v5-mod-pack.zip" download>Full mod library · all alternatives</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <footer><a href="experimental.html">Experimental</a><a href="#presets">Back to preview ↑</a></footer>
+</main>
+<script type="module" src="sim/mod-pack.mjs"></script>
+</body></html>

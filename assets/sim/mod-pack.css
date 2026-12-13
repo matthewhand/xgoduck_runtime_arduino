@@ -1,0 +1,120 @@
+:root {
+  color-scheme:dark;
+  --bg:#091218; --panel:#111f27; --line:#293b42; --light:#eff6f3;
+  --muted:#adc0c5; --mint:#97e6ce; --amber:#ffcd81;
+  font:15px/1.5 system-ui, sans-serif; color:var(--light); background:var(--bg);
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {margin:0}
+a {color:var(--mint); text-decoration:none}
+a:hover {text-decoration:underline}
+header, main {max-width:1460px; margin:auto; padding:0 clamp(14px,3vw,42px)}
+header, nav, .section, .links, footer, .caption, .next {display:flex; align-items:center; justify-content:space-between; gap:14px}
+header {min-height:62px; border-bottom:1px solid var(--line)}
+.brand {font-weight:750; font-size:1.16rem; color:var(--light)}
+.brand span {color:var(--mint); margin-right:5px}
+nav a {color:var(--muted); font-size:.9rem; padding:.8rem .2rem}
+nav a[aria-current] {color:var(--mint)}
+button, select, input {font:inherit; color:inherit; cursor:pointer}
+button, select {border:1px solid var(--line); background:#172831; padding:0 14px; min-height:44px; border-radius:9px}
+button:hover, select:hover {border-color:#6f9994}
+:focus-visible {outline:3px solid var(--amber); outline-offset:2px}
+button:disabled {opacity:.65; cursor:wait}
+h1, h2, h3, p {margin:0}
+h1 {font-size:clamp(1.1rem,2.5vw,1.65rem); letter-spacing:-.025em}
+h2 {font-size:1.2rem}
+h3 {font-size:1.04rem}
+small {color:var(--mint); font:600 .72rem/1.4 ui-monospace,monospace; letter-spacing:.075em}
+.presets, .views {display:flex; gap:7px; flex-wrap:wrap}
+.presets {margin:15px 0}
+.presets button {background:transparent; border-radius:30px; font-size:.92rem}
+button[aria-pressed=true], .presets button[aria-pressed=true] {background:#193831; border-color:var(--mint); color:var(--mint)}
+.workspace {display:grid; grid-template-columns:minmax(0,1fr) minmax(330px,380px); gap:16px}
+.visual,.choices,#print,.export {border:1px solid var(--line); border-radius:18px; background:var(--panel)}
+.visual {
+  position:relative; overflow:hidden; min-height:clamp(470px,65vh,790px);
+  background:radial-gradient(ellipse at 50% 43%,#284750 0%,#13272f 52%,#0c181f 95%);
+}
+.caption {position:absolute; inset:18px 22px auto; pointer-events:none; align-items:baseline}
+#renderer {color:#c3d7d8}
+#viewport, #loading {position:absolute; inset:0}
+#loading {display:grid; place-content:center; padding:18px; pointer-events:none; text-align:center}
+#viewport canvas {display:block; width:100%; height:100%; touch-action:none}
+.views {position:absolute; bottom:15px; left:50%; transform:translateX(-50%); width:max-content; max-width:100%; justify-content:center}
+.views button {font-size:.88rem; background:#0e1b20ed; color:#d3e6e5; border-color:#40535c}
+#orbit {color:var(--mint)}
+.choices,#print {padding:20px}
+.choices {align-self:stretch; display:flex; flex-direction:column; justify-content:center; gap:14px}
+.subtle {border:0; background:transparent; color:var(--mint); padding:0 .2rem; font-size:.91rem}
+form {display:grid; gap:10px}
+form>label {display:grid; align-items:center; grid-template-columns:65px minmax(0,1fr); gap:7px; color:var(--muted)}
+select {padding:0 6px; width:100%; color:var(--light); font-size:.93rem}
+.toggle-grid {display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-top:4px}
+.toggle-grid label {border:1px solid var(--line); border-radius:9px; display:flex; align-items:center; gap:7px; padding:0 8px; min-height:45px; font-size:.88rem; cursor:pointer}
+.toggle-grid label:has(:checked) {background:#16342d; color:var(--mint); border-color:#346350}
+.toggle-grid label:has(:disabled) {opacity:.58}
+input[type=checkbox] {margin:0; width:17px; height:17px; accent-color:var(--mint); flex-shrink:0}
+p, ul {color:var(--muted); font-size:.91rem}
+#policy,#constraint {font-size:.86rem; color:var(--amber)}
+.next {padding:12px 14px; border-radius:10px; background:var(--mint); color:#0a2623; font-weight:700; min-height:46px; width:100%}
+.next:hover {background:#bbf6e3; text-decoration:none}
+#total {font-size:.84rem}
+.links,.fine,footer {font-size:.85rem}
+.fine {margin:9px 0 24px}
+#plan-title {font-size:1.4rem}
+.summary {display:grid; grid-template-columns:1fr 1fr; gap:30px; margin-top:12px}
+.summary>div {min-width:0}
+.summary p {margin:.5rem 0 1rem}
+table {width:100%; border-collapse:collapse; font-size:.9rem}
+th, td {text-align:left; padding:.6rem .35rem; border-bottom:1px solid var(--line)}
+th {color:var(--muted)}
+td:last-child {overflow-wrap:anywhere}
+td:nth-child(2) {white-space:nowrap; font-variant-numeric:tabular-nums}
+.omit {color:var(--amber)}
+ul {padding-left:1.15rem}
+li {margin-bottom:.4rem; overflow-wrap:anywhere}
+summary {cursor:pointer; color:var(--mint); padding:10px 0}
+.export {background:#0c191f; padding:16px; margin-top:15px; font-size:.9rem}
+#stock {display:block; max-width:100%; margin-top:.45rem}
+#stock::file-selector-button {background:#21383f; color:var(--light); border-radius:6px; border:none; padding:12px; cursor:pointer}
+#download {justify-content:center}
+#stock-status, #result {color:var(--mint)}
+#error, [role=status].error {color:var(--amber)}
+footer {padding:22px 0}
+@media(max-width:920px) {
+  .workspace {grid-template-columns:minmax(0,1fr) 315px; gap:9px}
+  .choices, #print {padding:13px}
+  .views button {padding:0 10px}
+  .toggle-grid label {padding:0 6px; font-size:.82rem}
+}
+@media(max-width:760px) {
+  header {min-height:52px; gap:8px}
+  .brand {font-size:.97rem}
+  nav {gap:9px}
+  nav a {font-size:.82rem; padding:.9rem 0}
+  .brand span {display:none}
+  .workspace, .summary {grid-template-columns:minmax(0,1fr)}
+  .presets {gap:4px; margin:9px 0}
+  .presets button {font-size:.8rem; flex:auto; padding:0 8px}
+  .visual {min-height:clamp(330px,52svh,580px)}
+  .caption {inset:10px 13px auto}
+  .views {bottom:8px; gap:4px}
+  .views button {padding:0 9px; font-size:.8rem}
+  .choices {gap:7px}
+  .summary {gap:20px}
+}
+@media(max-width:460px) {
+  .presets {display:grid; grid-template-columns:repeat(5,1fr)}
+  .presets button {padding:0 2px; font-size:clamp(.7rem,2.95vw,.8rem)}
+  #renderer {font-size:.64rem}
+  .toggle-grid {gap:4px}
+}
+@media(max-width:380px) {
+  .brand {display:none}
+  nav {width:100%}
+  .views button {padding:0 6px}
+  .presets {grid-template-columns:repeat(6,1fr)}
+  .presets button {grid-column:span 2}
+  .presets button:nth-child(n+4) {grid-column:span 3}
+}

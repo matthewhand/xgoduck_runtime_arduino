@@ -1497,7 +1497,26 @@ function showModMass(harness, pack) {
   $('mod-components').replaceChildren(...rows);
 }
 
+function updatePrintLinks() {
+  const tail = $('mod-tail').checked;
+  const tusks = $('mod-tusks').checked, teeth = $('mod-teeth').checked;
+  const selection = new URLSearchParams({
+    back:tail ? 'tail' : $('mod-pack').checked ? 'contact' : 'stock',
+    cover:'bare', mouth:tusks ? 'tusks' : teeth ? 'teeth' : 'plain',
+    skates:Number($('mod-skates').checked), skin:$('mod-skin').value,
+  });
+  // A round trip from a print build must retain options this study cannot
+  // display (e.g. a magnetic jaw and the extra hinge of the curved tail).
+  const original = query.get('kit');
+  $('kit-link').href = 'mod-pack.html?' + (original ? new URLSearchParams(original) : selection);
+  $('kit-link').textContent = original ? 'Back to print build' : 'Print planner';
+  const study = new URLSearchParams(original || selection);
+  study.set('view', teeth ? 'coprint' : 'rear');
+  $('study-link').href = 'attachments.html?' + study;
+}
+
 function updateModStatus() {
+  updatePrintLinks();
   const pack = $('mod-pack').checked;
   const packet = lastPacket && performance.now() - lastPacketAt < 2500 ? lastPacket : null;
   const result = modPolicyStatus(pack, $('mod-skates').checked, packet, undefined, {

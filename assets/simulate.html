@@ -26,6 +26,7 @@
         <details class="studio-menu">
           <summary>More</summary>
           <div>
+            <a href="mod-pack.html">V5 Mod Pack</a>
             <a href="simulate.html?stock=1">Stock replay</a>
             <a href="triple-m.html">Triple M batches</a>
             <a href="build-test.html#physical-title">Compare trials</a>
@@ -92,7 +93,8 @@
             <p class="mode-note" id="mode-note" aria-live="polite">Preparing the simulation…</p>
           </section>
           <section class="card" id="mods-card" hidden>
-            <div class="section-heading"><h2>Mods</h2><a href="attachments.html">Attachment studies ↗</a></div>
+            <div class="section-heading"><h2>Mods</h2><a id="kit-link" href="mod-pack.html">Print planner</a></div>
+            <p class="muted"><a href="attachments.html" id="study-link">Attachment studies</a> · This view uses earlier fixed rails, a two-hinge tail and removable tooth cuffs. See the planner for the current print geometry.</p>
             <label class="toggle"><input type="checkbox" id="mod-pack" checked> Top-entry charging backpack</label>
             <label class="toggle"><input type="checkbox" id="mod-tail"> Articulated tail backpack</label>
             <div id="mod-tail-controls" hidden>
@@ -283,5 +285,5 @@
   <p id="error" class="error" role="alert" hidden></p>
 </main>
 <script>window.addEventListener('error',function(e){const box=document.getElementById('error');box.hidden=false;box.textContent='Duck Lab: '+(e.message||'Could not load the simulator. Reload the page.');});window.addEventListener('unhandledrejection',function(e){const box=document.getElementById('error');box.hidden=false;box.textContent='Duck Lab: '+(e.reason?.message||String(e.reason));});</script>
-<script type="module" src="sim/sim-ui.mjs?v=95"></script>
+<script type="module" src="sim/sim-ui.mjs?v=96"></script>
 </body></html>

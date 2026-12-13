@@ -1,0 +1,476 @@
+{
+  "sha256": "67a0ea14397956cf58d985f11366f1ac70c7d6c3d5501dd2958c52ecbeb3497a",
+  "crc": 4062017048,
+  "bytes": 19818875,
+  "entries": {
+    "PRINT.md": {
+      "offset": 38,
+      "size": 4990,
+      "bytes": 11178,
+      "crc": 2979975365,
+      "method": 8
+    },
+    "Checks/curve-fit.json": {
+      "offset": 5079,
+      "size": 270,
+      "bytes": 578,
+      "crc": 1076586960,
+      "method": 8
+    },
+    "Checks/head-fit.json": {
+      "offset": 5399,
+      "size": 1144,
+      "bytes": 3459,
+      "crc": 1920574437,
+      "method": 8
+    },
+    "Checks/optics-fit.json": {
+      "offset": 6595,
+      "size": 243,
+      "bytes": 593,
+      "crc": 291700658,
+      "method": 8
+    },
+    "Checks/rear-fit.json": {
+      "offset": 6888,
+      "size": 380,
+      "bytes": 1271,
+      "crc": 1678875765,
+      "method": 8
+    },
+    "01-Fit/v5-receiver-rail-fit-u1.3mf": {
+      "offset": 7332,
+      "size": 619115,
+      "bytes": 619115,
+      "crc": 2545388569,
+      "method": 0
+    },
+    "01-Fit/v5-torso-backpack-fit-u1.3mf": {
+      "offset": 626512,
+      "size": 1350120,
+      "bytes": 1350120,
+      "crc": 924804752,
+      "method": 0
+    },
+    "01-Fit/v5-torso-only-u1.3mf": {
+      "offset": 1976689,
+      "size": 1342006,
+      "bytes": 1342006,
+      "crc": 1547225075,
+      "method": 0
+    },
+    "02-Rear/rounded-guard-5p92.stl": {
+      "offset": 3318755,
+      "size": 41693,
+      "bytes": 145184,
+      "crc": 2072692622,
+      "method": 8
+    },
+    "02-Rear/plain-protective-cover.stl": {
+      "offset": 3360512,
+      "size": 5652,
+      "bytes": 33184,
+      "crc": 835442056,
+      "method": 8
+    },
+    "02-Rear/low-scales-tail-cover.stl": {
+      "offset": 3366227,
+      "size": 67477,
+      "bytes": 209284,
+      "crc": 195069577,
+      "method": 8
+    },
+    "02-Rear/tail-cover-with-runners.stl": {
+      "offset": 3433769,
+      "size": 56422,
+      "bytes": 189484,
+      "crc": 750414302,
+      "method": 8
+    },
+    "03-Tail/distal-link.stl": {
+      "offset": 3490244,
+      "size": 11591,
+      "bytes": 40884,
+      "crc": 3950448354,
+      "method": 8
+    },
+    "03-Tail/distal-short.stl": {
+      "offset": 3501889,
+      "size": 11675,
+      "bytes": 41284,
+      "crc": 2950934389,
+      "method": 8
+    },
+    "03-Tail/proximal-link.stl": {
+      "offset": 3513619,
+      "size": 23644,
+      "bytes": 89284,
+      "crc": 2444207920,
+      "method": 8
+    },
+    "03-Tail/root-cap.stl": {
+      "offset": 3537313,
+      "size": 2322,
+      "bytes": 12884,
+      "crc": 864920324,
+      "method": 8
+    },
+    "03-Tail/root-pin.stl": {
+      "offset": 3539685,
+      "size": 2289,
+      "bytes": 12684,
+      "crc": 3387855141,
+      "method": 8
+    },
+    "03-Tail/root-yoke.stl": {
+      "offset": 3542025,
+      "size": 8958,
+      "bytes": 51784,
+      "crc": 1762877541,
+      "method": 8
+    },
+    "02-Rear/tail-cover.stl": {
+      "offset": 3551035,
+      "size": 10318,
+      "bytes": 58684,
+      "crc": 3927078708,
+      "method": 8
+    },
+    "03-Tail/curve-167-0-base.stl": {
+      "offset": 3561411,
+      "size": 18050,
+      "bytes": 74684,
+      "crc": 3155722698,
+      "method": 8
+    },
+    "03-Tail/curve-167-1-pitch.stl": {
+      "offset": 3579520,
+      "size": 21144,
+      "bytes": 85684,
+      "crc": 1203593494,
+      "method": 8
+    },
+    "03-Tail/curve-167-2-wave.stl": {
+      "offset": 3600722,
+      "size": 20061,
+      "bytes": 84984,
+      "crc": 1478412392,
+      "method": 8
+    },
+    "03-Tail/curve-167-3-tip.stl": {
+      "offset": 3620840,
+      "size": 11136,
+      "bytes": 40884,
+      "crc": 1267837660,
+      "method": 8
+    },
+    "04-Deck/camera-deck.stl": {
+      "offset": 3632029,
+      "size": 9293,
+      "bytes": 43984,
+      "crc": 2333070104,
+      "method": 8
+    },
+    "04-Deck/cartridge-pin.stl": {
+      "offset": 3641377,
+      "size": 2210,
+      "bytes": 11084,
+      "crc": 1916347593,
+      "method": 8
+    },
+    "04-Deck/side-pin.stl": {
+      "offset": 3643637,
+      "size": 2213,
+      "bytes": 11084,
+      "crc": 3957998274,
+      "method": 8
+    },
+    "04-Deck/stack-cartridge.stl": {
+      "offset": 3645907,
+      "size": 4306,
+      "bytes": 17884,
+      "crc": 2779561391,
+      "method": 8
+    },
+    "04-Deck/upper-deck.stl": {
+      "offset": 3650265,
+      "size": 9128,
+      "bytes": 43184,
+      "crc": 1483320669,
+      "method": 8
+    },
+    "04-Deck/duckling-u1-fit-test.3mf": {
+      "offset": 3659455,
+      "size": 25705,
+      "bytes": 25705,
+      "crc": 996406511,
+      "method": 0
+    },
+    "04-Deck/duckling-u1-head-only.3mf": {
+      "offset": 3685223,
+      "size": 170430,
+      "bytes": 170430,
+      "crc": 394205744,
+      "method": 0
+    },
+    "05-Mouth/head_bottom-keyed-teeth.3mf": {
+      "offset": 3855719,
+      "size": 980872,
+      "bytes": 980872,
+      "crc": 3790572522,
+      "method": 0
+    },
+    "05-Mouth/jaw-keyed-teeth-magnetic-hatch.3mf": {
+      "offset": 4836664,
+      "size": 162961,
+      "bytes": 162961,
+      "crc": 2161213973,
+      "method": 0
+    },
+    "05-Mouth/jaw-keyed-teeth.3mf": {
+      "offset": 4999683,
+      "size": 156283,
+      "bytes": 156283,
+      "crc": 2767310409,
+      "method": 0
+    },
+    "05-Mouth/one-tooth-cheek-coupon.3mf": {
+      "offset": 5156031,
+      "size": 7409,
+      "bytes": 7409,
+      "crc": 969244718,
+      "method": 0
+    },
+    "05-Mouth/upper-fit-0.00.stl": {
+      "offset": 5163497,
+      "size": 19806,
+      "bytes": 64084,
+      "crc": 3806136718,
+      "method": 8
+    },
+    "05-Mouth/upper-fit-0.10.stl": {
+      "offset": 5183360,
+      "size": 20732,
+      "bytes": 67084,
+      "crc": 3659629080,
+      "method": 8
+    },
+    "05-Mouth/upper-fit-0.20.stl": {
+      "offset": 5204149,
+      "size": 21093,
+      "bytes": 68884,
+      "crc": 2221850555,
+      "method": 8
+    },
+    "05-Mouth/upper-tusks.stl": {
+      "offset": 5225296,
+      "size": 38164,
+      "bytes": 118684,
+      "crc": 3495889615,
+      "method": 8
+    },
+    "06-Face/chin-hatch-coupon.stl": {
+      "offset": 5263519,
+      "size": 6272,
+      "bytes": 33584,
+      "crc": 2032430394,
+      "method": 8
+    },
+    "06-Face/chin-hatch-lid.stl": {
+      "offset": 5269847,
+      "size": 937,
+      "bytes": 5884,
+      "crc": 183022024,
+      "method": 8
+    },
+    "06-Face/face-blind-steel-pockets.stl": {
+      "offset": 5270850,
+      "size": 1681245,
+      "bytes": 4221984,
+      "crc": 1380417612,
+      "method": 8
+    },
+    "06-Face/inside-target-coupon.stl": {
+      "offset": 6952157,
+      "size": 9843,
+      "bytes": 47884,
+      "crc": 3032162194,
+      "method": 8
+    },
+    "06-Face/inside-target-keeper.stl": {
+      "offset": 6962062,
+      "size": 9950,
+      "bytes": 50684,
+      "crc": 2077370128,
+      "method": 8
+    },
+    "06-Face/jaw-interior-steel-hatch.stl": {
+      "offset": 6972078,
+      "size": 160217,
+      "bytes": 591184,
+      "crc": 3473498591,
+      "method": 8
+    },
+    "06-Face/magnetic-foot-coupon.stl": {
+      "offset": 7132357,
+      "size": 5029,
+      "bytes": 29084,
+      "crc": 882630384,
+      "method": 8
+    },
+    "06-Face/scalloped-magnetic-beard.stl": {
+      "offset": 7137452,
+      "size": 7673,
+      "bytes": 40884,
+      "crc": 3152353115,
+      "method": 8
+    },
+    "06-Face/magnetic-mask-wide.stl": {
+      "offset": 7145185,
+      "size": 52719,
+      "bytes": 210484,
+      "crc": 3866407026,
+      "method": 8
+    },
+    "07-Arms/three-claw-necklace.stl": {
+      "offset": 7197965,
+      "size": 99878,
+      "bytes": 289984,
+      "crc": 963213983,
+      "method": 8
+    },
+    "08-Art/body_shell_left-chevron-flush.3mf": {
+      "offset": 7297913,
+      "size": 566215,
+      "bytes": 566215,
+      "crc": 2569402739,
+      "method": 0
+    },
+    "08-Art/body_shell_left-feather-flush.3mf": {
+      "offset": 7864198,
+      "size": 564400,
+      "bytes": 564400,
+      "crc": 44886962,
+      "method": 0
+    },
+    "08-Art/body_shell_left-orbit-flush.3mf": {
+      "offset": 8428666,
+      "size": 588709,
+      "bytes": 588709,
+      "crc": 1025844175,
+      "method": 0
+    },
+    "08-Art/body_shell_right-chevron-flush.3mf": {
+      "offset": 9017446,
+      "size": 599078,
+      "bytes": 599078,
+      "crc": 2217871006,
+      "method": 0
+    },
+    "08-Art/body_shell_right-feather-flush.3mf": {
+      "offset": 9616595,
+      "size": 599604,
+      "bytes": 599604,
+      "crc": 4015590042,
+      "method": 0
+    },
+    "08-Art/body_shell_right-orbit-flush.3mf": {
+      "offset": 10216268,
+      "size": 617143,
+      "bytes": 617143,
+      "crc": 4281877496,
+      "method": 0
+    },
+    "08-Art/head_bottom-chevron-flush.3mf": {
+      "offset": 10833477,
+      "size": 972828,
+      "bytes": 972828,
+      "crc": 1748865932,
+      "method": 0
+    },
+    "08-Art/head_bottom-feather-flush.3mf": {
+      "offset": 11806371,
+      "size": 985260,
+      "bytes": 985260,
+      "crc": 3329359511,
+      "method": 0
+    },
+    "08-Art/head_bottom-orbit-flush.3mf": {
+      "offset": 12791695,
+      "size": 992266,
+      "bytes": 992266,
+      "crc": 175675989,
+      "method": 0
+    },
+    "08-Art/thigh_left_shell-chevron-flush.3mf": {
+      "offset": 13784032,
+      "size": 497518,
+      "bytes": 497518,
+      "crc": 1986422255,
+      "method": 0
+    },
+    "08-Art/thigh_left_shell-feather-flush.3mf": {
+      "offset": 14281621,
+      "size": 498331,
+      "bytes": 498331,
+      "crc": 2150489036,
+      "method": 0
+    },
+    "08-Art/thigh_left_shell-orbit-flush.3mf": {
+      "offset": 14780021,
+      "size": 496008,
+      "bytes": 496008,
+      "crc": 1085693654,
+      "method": 0
+    },
+    "08-Art/thigh_right_shell-chevron-flush.3mf": {
+      "offset": 15276101,
+      "size": 491567,
+      "bytes": 491567,
+      "crc": 2105522286,
+      "method": 0
+    },
+    "08-Art/thigh_right_shell-feather-flush.3mf": {
+      "offset": 15767740,
+      "size": 494902,
+      "bytes": 494902,
+      "crc": 305472497,
+      "method": 0
+    },
+    "08-Art/thigh_right_shell-orbit-flush.3mf": {
+      "offset": 16262712,
+      "size": 497465,
+      "bytes": 497465,
+      "crc": 1150873309,
+      "method": 0
+    },
+    "08-Art/head_bottom-keyed-teeth-chevron-flush.3mf": {
+      "offset": 16760255,
+      "size": 1004494,
+      "bytes": 1004494,
+      "crc": 2763347540,
+      "method": 0
+    },
+    "08-Art/head_bottom-keyed-teeth-feather-flush.3mf": {
+      "offset": 17764827,
+      "size": 1017334,
+      "bytes": 1017334,
+      "crc": 3718483835,
+      "method": 0
+    },
+    "08-Art/head_bottom-keyed-teeth-orbit-flush.3mf": {
+      "offset": 18782237,
+      "size": 1024920,
+      "bytes": 1024920,
+      "crc": 3199624250,
+      "method": 0
+    },
+    "SHA256SUMS.txt": {
+      "offset": 19807201,
+      "size": 6489,
+      "bytes": 6489,
+      "crc": 2089948621,
+      "method": 0
+    }
+  }
+}

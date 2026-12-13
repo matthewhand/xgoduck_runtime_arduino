@@ -16,16 +16,37 @@ REPO = Path(__file__).resolve().parents[1]
 APP = Path.home() / 'ArduinoApps/xgo-duck'
 ROOT_ASSETS = ('index.html', 'calibrate.html', 'calibrate.js', 'servo.html', 'servo.js',
                'sim/physical-trial.mjs', 'sim/trial-report.mjs')
+MOD_ASSETS = (
+    'sim/v5-receiver-rail-fit-u1-242.3mf', 'sim/v5-torso-only-u1-242.3mf',
+    'sim/v5-torso-backpack-fit-u1-242.3mf', 'sim/duckling-u1-head-only-242.3mf',
+    'mod-pack.html', 'sim/mod-pack.css', 'sim/mod-pack.mjs',
+    'sim/mod-archive.mjs', 'sim/mod-plan.mjs', 'sim/mod-turntable.mjs',
+    'sim/v5-mod-pack.zip', 'sim/v5-mod-pack.json', 'sim/v5-stock-map.json',
+    'sim/v5-parts.json', 'sim/v5-parts.bin', 'sim/skin-preview.mjs',
+    'sim/beard-hatch.png', 'sim/claws-on-duck.png', 'sim/coprint-teeth-kit.zip',
+    'sim/coprint-teeth.png', 'sim/duckling-assembly.gif', 'sim/duckling-fit-overview.gif',
+    'sim/duckling-fit-test-kit.zip', 'sim/duckling-fit-test.gif', 'sim/duckling-pocket-kit.zip',
+    'sim/duckling-pocket.png', 'sim/duckling-u1-fit-test.3mf', 'sim/duckling-u1-four-colour.3mf',
+    'sim/duckling-u1-four-colour.gif', 'sim/folding-shoulder-feeler.png', 'sim/folding-shoulder-results.json',
+    'sim/grove-shoulder-kit.zip', 'sim/grove-shoulder.png', 'sim/guard-cad.png',
+    'sim/guard-front-left.webp', 'sim/guard-recovery.webp', 'sim/guard-roulade.webp',
+    'sim/magnetic-face-kit.zip', 'sim/magnetic-face.png', 'sim/mask-and-beard.png',
+    'sim/mask-beard-fasteners.png', 'sim/mask-beard-fit.zip', 'sim/mask-magnetic-section.png',
+    'sim/mouth-camera-aim.png', 'sim/mouth-pickup-stand.png', 'sim/mouth-tools-fit.zip',
+    'sim/mouth-tools.png', 'sim/necklace-claws.png', 'sim/necklace-claws.webp',
+    'sim/rear-configurations.png', 'sim/removable-rear-kit.zip', 'sim/rounded-guard-kit.zip',
+    'sim/screw-cheek-teeth.zip', 'sim/screw-teeth.png', 'sim/stack-deck-fit.zip',
+    'sim/stack-deck.png', 'sim/teeth-guard-kit.zip', 'sim/teeth-guard-neighbors.json',
+    'sim/teeth-guard-results.json', 'sim/teeth-guard.webp', 'sim/three-claw-necklace.zip',
+)
 LAB_ASSETS = (
+    *MOD_ASSETS,
     'bench.html', 'sim/bench-data.mjs', 'sim/bench-ui.mjs', 'sim/bench.css',
     'sim/sim.css', 'sim/motion-studio.css', 'sim/lab-entry.css', 'sim/matrix-ui.mjs', 'sim/build-test.mjs', 'sim/trial-report.mjs',
     'sim/demo-ui.mjs', 'sim/qualification-replay.mjs', 'sim/skate-speed-recording.json', 'sim/skate-terrain-recording.json',
     'sim/motion-recording.json',
     'triple-m.html', 'sim/triple-m.css', 'sim/triple-m-ui.mjs', 'sim/triple-m-replay.mjs', 'sim/triple-m-report.json',
-    'attachments.html', 'sim/duckling-pocket.png', 'sim/duckling-pocket-kit.zip',
-    'sim/duckling-fit-test-kit.zip', 'sim/duckling-u1-fit-test.3mf', 'sim/duckling-u1-four-colour.3mf',
-    'sim/duckling-assembly.gif', 'sim/duckling-fit-test.gif', 'sim/duckling-fit-overview.gif',
-    'sim/duckling-u1-four-colour.gif',
+    'attachments.html',
     'sim/dinosaur-tail-guard.json', 'sim/course-views.mjs',
     'sim/stock-replay.json', 'sim/v5-receiver-rail-fit-u1.3mf',
     'sim/vendor-lock.json',
@@ -33,7 +54,7 @@ LAB_ASSETS = (
     'build-test.html', 'simulate.html',
 )
 COMPANION_PAGES = ('camera-replay.html', 'dock-vision.html', 'tail-sizing.html')
-ALIASES = ('simulate.html', 'build-test.html', 'experimental.html', 'bench.html', 'triple-m.html', 'attachments.html', *COMPANION_PAGES)
+ALIASES = ('mod-pack.html', 'simulate.html', 'build-test.html', 'experimental.html', 'bench.html', 'triple-m.html', 'attachments.html', *COMPANION_PAGES)
 BACKEND = ('python/main.py', 'python/controller.py', 'python/policy.py',
            'python/walk_lab.py', 'python/walk_sim.py')
 MANAGED_BACKEND = ('python/physical_trial.py',)

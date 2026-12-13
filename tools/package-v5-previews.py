@@ -1,7 +1,8 @@
 """Refresh Duck Lab print bundles and rendered previews from the adjacent V5 hardware checkout."""
 from pathlib import Path
 import shutil
-from zipfile import ZIP_DEFLATED, ZipFile
+import re
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT=Path(__file__).resolve().parents[1]
 HARDWARE=ROOT.parent/'xgoduck_hardware'/'accessories'
@@ -16,9 +17,33 @@ REAR=HARDWARE/'v5-slide-on-backpack'/'removable-rails'
 
 def bundle(name,root,patterns):
     paths=sorted({path for pattern in patterns for path in root.glob(pattern) if path.is_file()})
-    with ZipFile(ASSETS/name,'w',compression=ZIP_DEFLATED,compresslevel=6) as archive:
+    if not paths:
+        raise ValueError(f'Missing sources under {root}')
+    included = {path.resolve() for path in paths}
+    with ZipFile(ASSETS/name,'w') as archive:
         for path in paths:
-            archive.write(path,path.relative_to(root))
+            raw = path.read_bytes()
+            if path.suffix == '.md':
+                # Source links outside a kit would point at nonexistent local
+                # paths after extraction. Keep bundled links usable offline.
+                def repair(match):
+                    target = match[1]
+                    if target.startswith(('https://','http://','#')):
+                        return match[0]
+                    file, _, fragment = target.partition('#')
+                    source = (path.parent/file).resolve()
+                    if source in included:
+                        return match[0]
+                    if not source.exists():
+                        raise FileNotFoundError(source)
+                    mode = 'tree' if source.is_dir() else 'blob'
+                    ref = source.relative_to(HARDWARE.parent.resolve()).as_posix()
+                    suffix = '#' + fragment if fragment else ''
+                    return f'](https://github.com/matthewhand/xgoduck_hardware/{mode}/master/{ref}{suffix})'
+                raw = re.sub(r'\]\(([^)]+)\)', repair, path.read_text(encoding='utf8')).encode()
+            elif path.suffix in ('.json','.py'):
+                raw = raw.replace(b'\r\n',b'\n')
+            archive.writestr(ZipInfo(path.relative_to(root).as_posix()),raw,ZIP_DEFLATED)
 
 
 def refresh_guard_and_teeth():
@@ -45,6 +70,10 @@ def main():
     refresh_duckling()
     refresh_guard_and_teeth()
     refresh_combined_guard()
+    bundle('stack-deck-fit.zip', HARDWARE/'v5-slide-on-backpack'/'stack',
+           ['README.md', 'stack.png', 'stack-fit.json', 'stack.py', 'print/*.stl'])
+    bundle('mouth-tools-fit.zip', HARDWARE/'v5-mouth-tools',
+           ['README.md', 'figures/*.png', '*.json', 'print/*.stl'])
     copies={
         FACE/'off-and-on.png':'magnetic-face.png', FACE/'chin-hatch.png':'beard-hatch.png',
         FACE/'magnetic-section.png':'mask-magnetic-section.png', TEETH/'figures/screw-teeth.png':'screw-teeth.png',

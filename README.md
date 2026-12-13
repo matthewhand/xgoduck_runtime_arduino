@@ -14,6 +14,10 @@ Based on [Microduck](https://github.com/pollen-robotics/microduck) by [Pollen Ro
 For a trusted development network, the optional [Wi-Fi reboot page](docs/browser-simulation.md#optional-wi-fi-reboot-page)
 can restart the UNO Q even when the USB connection or the Duck Lab app is down.
 
+### V5 Mod Pack
+
+Choose **Motion Studio → More → V5 Mod Pack** to preview a modular build, download its selected parts and filter replaced objects out of the stock V5 beds. Start with the 90A foot and mouth pads. The planner is a dry-fit tool. [Print order, assembly and checks](docs/mod-pack.md)
+
 ### First stock V5 build
 
 Use the vendor’s V5 project for the audio/video Duck. Plates **1–3 and 7** contain rigid PLA parts. Plate **4** contains the TPU foot and mouth pads, labelled **TPU90-95**. Print one PLA enclosure to match the expansion board, **6 for V1.1** or **5 for V1**. Add **9** for the audio/video fittings. Plate **8** is the optional skate kit. The project saves a Bambu P1P profile. Select your printer, nozzle and materials before slicing. [Vendor plate guide and download](https://github.com/LuwuDynamics/xgoduck_hardware/blob/71f294bdab26a8165b1837bdd7ae1d5ef75745ba/3DManufacturingFormat/README.md)

@@ -32,8 +32,12 @@ def check(base):
             assert 'href="build-test.html"' in studio
             assert archive.read(lab + 'sim/motion-recording.json')
             gallery = archive.read(lab + 'attachments.html').decode()
-            for asset in re.findall(r'"(duckling-[\w.-]+)"', gallery):
+            for asset in re.findall(r'"([\w.-]+\.(?:gif|webp|png|jpg|zip|3mf|json))"', gallery):
                 assert archive.read(lab + 'sim/' + asset), asset
+            for name in deploy.MOD_ASSETS:
+                assert archive.read(lab + name), name
+            assert 'mod-pack.html' in studio
+            assert b'location.hash' in archive.read('files/assets/mod-pack.html')
             assert archive.read(lab + 'sim/course-views.mjs')
             for name in POLICY_BACKEND:
                 assert archive.read('files/' + name) == deploy.git('show', f'{release}:{name}'), name
