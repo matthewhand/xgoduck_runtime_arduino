@@ -97,9 +97,14 @@ footer {padding:22px 0}
   .workspace, .summary {grid-template-columns:minmax(0,1fr)}
   .presets {gap:4px; margin:9px 0}
   .presets button {font-size:.8rem; flex:auto; padding:0 8px}
-  .visual {min-height:clamp(330px,52svh,580px)}
-  .caption {inset:10px 13px auto}
-  .views {bottom:8px; gap:4px}
+  /* On short screens a spinning or lifted model crosses overlay controls.
+     Reserve the caption and button rows, even when the buttons wrap. */
+  .visual {display:flex; flex-direction:column; min-height:clamp(385px,60svh,580px)}
+  .caption {position:static; order:-1; margin:10px 13px 0}
+  .caption div small {display:none}
+  #viewport {position:relative; flex:1 0 300px}
+  #viewport canvas {position:absolute; inset:0}
+  .views {position:static; transform:none; align-self:center; margin-bottom:8px; gap:4px}
   .views button {padding:0 9px; font-size:.8rem}
   .choices {gap:7px}
   .summary {gap:20px}
